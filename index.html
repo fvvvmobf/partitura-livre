@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#070709">
+<meta name="referrer" content="no-referrer">
+<title>Partitura Livre</title>
+<meta name="description" content="Partituras livres de piano, violino e violão para ver, ouvir e baixar.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<noscript><p class="aviso erro">Este site precisa de JavaScript para mostrar e tocar as partituras.</p></noscript>
+
+<main id="tela-lista">
+  <header class="topo">
+    <h1>Partitura Livre</h1>
+    <p>Escolha uma peça, veja a partitura e ouça enquanto acompanha as notas.</p>
+  </header>
+  <div class="ferramentas">
+    <div class="busca">
+      <label for="busca">Buscar por título, compositor ou tema</label>
+      <input id="busca" type="search" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div id="filtros" class="filtros" role="group" aria-label="Filtrar por instrumento"></div>
+  </div>
+  <nav id="temas" class="temas" aria-label="Temas" hidden>
+    <ul id="lista-temas"></ul>
+  </nav>
+  <div class="linha-botoes">
+  <button id="mais-temas" type="button" class="ligacao" aria-expanded="false" aria-controls="lista-temas">Mostrar todos os temas</button>
+  <button id="abrir-filtros" type="button" class="botao" aria-expanded="false" aria-controls="mais-filtros">Filtros</button>
+  </div>
+  <div id="mais-filtros" class="mais-filtros">
+    <div><label for="nivel">Nível</label>
+      <select id="nivel"><option value="">Todos</option><option value="1">Iniciante</option><option value="2">Intermediário</option><option value="3">Avançado</option></select></div>
+    <div><label for="compositor">Compositor</label><select id="compositor"></select></div>
+    <div><label for="ordem">Ordenar por</label>
+      <select id="ordem"><option value="">Mais conhecidas</option><option value="titulo">Título</option><option value="compositor">Compositor</option><option value="nivel">Nível</option><option value="duracao">Duração</option></select></div>
+  </div>
+  <div id="colecoes" class="colecoes" role="group" aria-label="Suas listas" hidden></div>
+  <div id="ativos" class="ativos" role="group" aria-label="Filtros em uso" hidden></div>
+  <p id="contagem" class="contagem" role="status"></p>
+  <div id="sugestoes" class="sugestoes" hidden></div>
+  <ul id="lista" class="lista"></ul>
+  <button id="mais" type="button" class="botao mais" hidden>Mostrar mais</button>
+  <section class="proprio" aria-labelledby="titulo-proprio">
+    <h2 id="titulo-proprio">Tem uma partitura no seu aparelho?</h2>
+    <p>Abra arquivos do Guitar Pro ou MusicXML. O arquivo é lido só no seu navegador e não é enviado para lugar nenhum.</p>
+    <input id="arquivo" type="file" class="so-leitor" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl">
+    <label for="arquivo" class="botao">Abrir meu arquivo</label>
+  </section>
+</main>
+
+<main id="tela-peca" hidden>
+  <a href="#" class="voltar">Voltar para a lista</a>
+  <header class="cabeca-peca">
+    <h1 id="peca-titulo" tabindex="-1"></h1>
+    <p id="peca-dados" class="dados"></p>
+    <div id="acoes" class="acoes" hidden>
+      <button id="favorita" type="button" class="botao" aria-pressed="false"></button>
+      <button id="copiar" type="button" class="botao">Copiar link</button>
+      <button id="imprimir" type="button" class="botao">Imprimir</button>
+      <input id="link-manual" type="text" readonly aria-label="Link desta peça" hidden>
+    </div>
+  </header>
+  <p id="estado" class="aviso" role="status" hidden></p>
+  <p id="nota-andamento" class="aviso" hidden></p>
+  <p id="nota-tab" class="aviso" hidden></p>
+  <div id="linha-parte" class="linha-parte" hidden>
+    <label for="parte">Parte na tela</label>
+    <select id="parte"></select>
+  </div>
+  <section id="sons" class="sons" aria-label="Instrumentos que tocam" hidden>
+    <div id="sons-partes"></div>
+    <p id="sons-aviso" role="status" hidden></p>
+    <button id="sons-original" type="button" class="botao" hidden>Voltar ao original</button>
+  </section>
+  <div id="folha" class="folha" hidden><div id="partitura"></div><div id="impressao" class="at-surface"></div></div>
+  <section id="ficha" class="ficha" aria-labelledby="titulo-ficha" hidden>
+    <h2 id="titulo-ficha">Crédito e licença</h2>
+    <dl id="ficha-dados"></dl>
+    <div id="baixar" class="baixar"></div>
+    <p class="avisar-peca"><a id="avisar-peca" hidden>Avisar sobre esta partitura</a></p>
+  </section>
+
+  <div id="barra" class="barra" role="region" aria-label="Controles do tocador" hidden>
+    <div class="barra-linha">
+      <button id="tocar" class="botao principal" type="button" disabled>Tocar</button>
+      <button id="parar" class="botao" type="button" disabled>Parar</button>
+      <input id="posicao" type="range" min="0" max="1000" value="0" aria-label="Posição na música" disabled>
+      <span id="tempo" class="tempo">0:00 / 0:00</span>
+      <button id="ajustes" class="botao" type="button" aria-expanded="false" aria-controls="painel">Ajustes</button>
+    </div>
+    <div id="painel" class="painel" hidden>
+      <div class="campo"><label for="velocidade">Velocidade <output id="velocidade-valor" for="velocidade">100%</output></label>
+        <input id="velocidade" type="range" min="25" max="150" step="5" value="100"></div>
+      <div class="campo"><label for="volume">Volume <output id="volume-valor" for="volume">80%</output></label>
+        <input id="volume" type="range" min="0" max="100" step="5" value="80"></div>
+      <label class="marca"><input id="metronomo" type="checkbox"> Metrônomo</label>
+      <label class="marca"><input id="sala" type="checkbox" checked> Som de sala</label>
+      <fieldset class="repetir">
+        <legend class="so-leitor">Repetir trecho</legend>
+        <label class="marca"><input id="repetir" type="checkbox"> Repetir do compasso</label>
+        <input id="de" type="number" min="1" value="1" inputmode="numeric" aria-label="Primeiro compasso do trecho">
+        <label for="ate">ao</label>
+        <input id="ate" type="number" min="1" value="1" inputmode="numeric" aria-label="Último compasso do trecho">
+      </fieldset>
+    </div>
+  </div>
+</main>
+
+<footer class="rodape rodape-geral">
+  <p>As partituras deste site são de domínio público ou de uso livre, conforme informado pela fonte de cada uma. Não podemos garantir que isso valha em todos os países. Se você acredita que alguma viola direitos autorais, avise pelo formulário, dizendo qual é a peça. Ela sai do ar enquanto analisamos e, se for o caso, é retirada de vez.</p>
+  <p><a data-aviso hidden>Avisar sobre uma partitura</a></p>
+  <p>Este site não tem anúncios e não usa ferramentas para acompanhar visitas. O GitHub, onde ele fica hospedado, e o Google, no blog e no formulário de avisos, podem registrar acessos. Favoritas e peças recentes ficam guardadas só no seu navegador.</p>
+  <p>Partitura e som feitos com <a href="https://alphatab.net" target="_blank" rel="noopener noreferrer">alphaTab</a>. Veja as <a href="licencas.html">licenças dos programas usados</a>.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="rodape.js"></script>
+<script src="temas.js"></script>
+<script src="destaques.js"></script>
+<script src="catalogo.js"></script>
+<script src="som.js"></script>
+<script src="instrumentos.js"></script>
+<script src="arrumar.js"></script>
+<script src="tablatura.js"></script>
+<script src="lista.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

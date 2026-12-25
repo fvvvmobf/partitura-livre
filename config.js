@@ -1,0 +1,57 @@
+/* ÚNICO lugar para mudar endereços e escolhas do site.
+   Os caminhos podem ser relativos a esta página ou completos (https://...).
+   O padrão serve para o computador e para a hospedagem, se as pastas ficarem lado a lado:
+     alguma-pasta/site/   alguma-pasta/acervo/   alguma-pasta/catalogo.json            */
+window.CONFIG = {
+  baseAcervo: "./",            // pasta onde estão catalogo.json e acervo/
+  catalogo: "catalogo-completo.json", // nome do catálogo dentro de baseAcervo
+
+  // Lista leve, para a página abrir rápido. Fica dentro da pasta do site.
+  // Quando o catálogo mudar, gere de novo com ferramentas/gerar-dados.py.
+  // Vazio ("") faz o site ler direto o catálogo.
+  lista: "dados/lista.json",
+
+  // Arquivos opcionais com mais dados das peças, no formato {"id da peça": {campos}}.
+  // Deixe [] quando os dados já estiverem no catálogo.
+  extras: [],
+
+  // Para onde vai quem quer avisar sobre direitos autorais. Aceita uma página https,
+  // um formulário https ou "mailto:alguem@exemplo.com". Vazio ("") esconde os links.
+  // Se houver {peca} no endereço, ali entram título, compositor e link da peça.
+  avisos: "https://docs.google.com/forms/d/e/1FAIpQLSeYXJ1WQbV3pHhZIAhjOkIOqetX90tg6WEK9oNHR6VEJC1Scw/viewform?usp=pp_url&entry.1775191947={peca}",
+
+  // Peças retiradas do site. Coloque aqui o id, que aparece no link depois de #peca=
+  // Exemplo: ["piano-fulano-valsa", "violao-sicrano-estudo"]
+  retiradas: [
+    "piano-ravel-sonatina",
+    "piano-scarlatti-sonata-em-si-menor-k-27",
+    "piano-chopin-sonata-para-piano-no-2-em-si-bemol-menor-op-35-com-a-marcha-funebre",
+    "piano-chopin-sonata-para-piano-no-3-em-si-menor-op-58",
+    "piano-schubert-cinco-dancas-alemas-landler-d-366",
+    "piano-liszt-rapsodia-hungara-no-2",
+    "piano-liszt-la-campanella",
+    "piano-debussy-cancao-de-ninar-de-jimbo-children-s-corner",
+    "piano-debussy-os-sons-e-os-perfumes-giram-no-ar-da-tarde-preludios-livro-i-no-4",
+    "piano-albeniz-rondena-iberia",
+    "piano-czerny-escola-da-velocidade-op-299-no-7",
+    "piano-czerny-escola-da-velocidade-op-299-no-10",
+    "violino-boulanger-noturno-violino-e-piano",
+    "violino-rieding-concerto-em-sol-maior-op-34-1o-movimento-parte-do-violino",
+    "violino-rieding-concerto-em-sol-maior-op-34-3o-movimento-parte-do-violino",
+    "piano-liapunov-sonata-para-piano-em-fa-menor-op-27",
+    "piano-rachmaninoff-estudo-quadro-em-sol-menor-op-33-no-8",
+    "violino-bach-partita-para-violino-solo-no-2-em-re-menor-bwv-1004-com-a-ch",
+    "piano-schubert-serenata-standchen-transcricao-de-liszt"
+  ],
+
+  // Endereço usado no botão "Copiar link". Vazio usa o endereço desta própria página.
+  enderecoPublico: "",
+
+  // Sons, escolhidos pelo dono do site. O número é o programa de som dentro do arquivo.
+  sons: {
+    0: "sons/piano-a.sf3",
+    40: "sons/violino-c.sf3",   // Violino 1
+    110: "sons/violino-b.sf3",  // Violino 2
+    24: "sons/violao-a.sf3"
+  }
+};
