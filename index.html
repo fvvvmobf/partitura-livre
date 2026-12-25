@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https: wss://*.firebaseio.com wss://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#070709">
 <meta name="referrer" content="no-referrer">
 <title>Partitura Livre</title>
@@ -121,7 +121,7 @@
   <div data-apoio-lugar><button type="button" class="botao apoiar" data-apoio hidden>Apoiar este site</button></div>
   <p>As partituras deste site são de domínio público ou de uso livre, conforme informado pela fonte de cada uma. Não podemos garantir que isso valha em todos os países. Se você acredita que alguma viola direitos autorais, avise pelo formulário, dizendo qual é a peça. Ela sai do ar enquanto analisamos e, se for o caso, é retirada de vez.</p>
   <p><a data-aviso hidden>Avisar sobre uma partitura</a></p>
-  <p>Este site não tem anúncios e não usa ferramentas para acompanhar visitas. O contador só soma as visitas e não guarda quem visitou. O GitHub, onde o site fica hospedado, e o Google, no blog, no contador e no formulário de avisos, podem registrar acessos. Favoritas e peças recentes ficam guardadas só no seu navegador.</p>
+  <p>Este site não tem anúncios e não usa ferramentas para acompanhar visitas. O contador só soma as visitas e não guarda quem visitou. O GitHub, onde o site fica hospedado, e o Google, no blog, no chat, no contador e no formulário de avisos, podem registrar acessos. Favoritas e peças recentes ficam guardadas só no seu navegador.</p>
   <p>Partitura e som feitos com <a href="https://alphatab.net" target="_blank" rel="noopener noreferrer">alphaTab</a>. Veja as <a href="licencas.html">licenças dos programas usados</a>.</p>
   <p><a href="https://fvvvmobf.github.io/partitura-livre/todas.html" target="_blank" rel="noopener">Lista de todas as partituras, por compositor</a></p>
   <p id="visitas" hidden></p>
@@ -143,5 +143,6 @@
 <script src="tablatura.js"></script>
 <script src="lista.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>

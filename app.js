@@ -619,6 +619,8 @@
   }
   // Antes de sair da lista, o endereço dela guarda a busca, para o botão voltar do navegador.
   document.addEventListener("click", () => { if (Lista.pendente && !$("tela-lista").hidden) Lista.gravarEndereco(); }, true);
+  // Usado pelo chat para mostrar o cartão de uma peça.
+  window.Partituras = { achar: id => { const p = pecas.find(x => x.id === id); return p ? { titulo: p.titulo, compositor: p.compositor } : null; } };
   addEventListener("hashchange", rota);
   carregarCatalogo().then(ok => { catalogoOk = ok; rota(); pegarBiblioteca().catch(() => {}); });
 })();

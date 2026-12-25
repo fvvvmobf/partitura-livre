@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https: wss://*.firebaseio.com wss://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Dono do chat | Partitura Livre</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <a href="index.html" class="voltar">Voltar para as partituras</a>
+  <h1>Dono do chat</h1>
+  <p id="dono-aviso" class="aviso" role="status"></p>
+  <p><button id="dono-entrar" type="button" class="botao principal" hidden>Entrar com a conta Google</button> <button id="dono-sair" type="button" class="botao" hidden>Sair desta conta</button></p>
+  <div id="dono-chat"></div>
+</main>
+<script src="config.js"></script>
+<script src="dono.js"></script>
+</body>
+</html>

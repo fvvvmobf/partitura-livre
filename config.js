@@ -63,6 +63,21 @@ window.CONFIG = {
   // Banco que guarda o número de visitas. Vazio ("") desliga o contador.
   contador: "https://partitura-livre-chat-default-rtdb.firebaseio.com",
 
+  // Chat ao vivo. Sem apiKey ou databaseURL, o botão do chat não aparece.
+  // Estes dados são públicos por natureza. Quem protege o banco são as regras, em chat/regras.json.
+  // As palavras trocadas por *** ficam em chat/palavras.js.
+  chat: {
+    loginDono: false, // true liga a página dono.html, depois que a entrada com Google estiver ativada
+    firebase: {
+      apiKey: "AIzaSyAz1eZYO59imy5J2PiDZWQc-_WK_-iN_5A",
+      authDomain: "partitura-livre-chat.firebaseapp.com",
+      databaseURL: "https://partitura-livre-chat-default-rtdb.firebaseio.com",
+      projectId: "partitura-livre-chat",
+      messagingSenderId: "984549322089",
+      appId: "1:984549322089:web:8b0d0cbd17df19cb7c61f8"
+    }
+  },
+
   // Sons, escolhidos pelo dono do site. O número é o programa de som dentro do arquivo.
   sons: {
     0: "sons/piano-a.sf3",
