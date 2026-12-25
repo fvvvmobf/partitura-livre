@@ -230,3 +230,15 @@ input[type=range]{height:2.75rem;margin:0}
 @media (forced-colors:active){.topo h1{background:none;-webkit-text-fill-color:currentColor;animation:none}}
 
 @media screen{.rodape .apoiar{margin-bottom:.6rem}}
+
+/* Botão de apoio flutuante, no topo, colado à esquerda. Só na lista: na página da peça ele não existe. */
+@media screen{
+  .topo .apoiar{position:fixed;left:0;top:.6rem;z-index:50;float:none;margin:0;border-left:0;border-radius:0 .6rem .6rem 0;box-shadow:var(--brilho),0 4px 14px rgba(0,0,0,.7)}
+  .topo .apoio{scroll-margin-top:4rem}
+  #tela-lista{padding-top:4rem}
+}
+@media screen and (min-width:80rem){
+  .topo .apoiar{flex-direction:column;gap:.2rem;width:5.6rem;padding:.5rem .3rem;line-height:1.15;text-align:center;font-size:1rem}
+  .topo .apoiar svg{margin:0}
+  #tela-lista{padding-top:1.25rem}
+}

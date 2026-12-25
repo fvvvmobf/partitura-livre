@@ -48,7 +48,7 @@
     } catch { lugar.hidden = true; } // o código para copiar continua ali
   }
 
-  let painel = null, aberto = null;
+  let painel = null, aberto = null, voltarA = null;
   function montar() {
     painel = criar("section", "", "apoio"); painel.id = "painel-apoio"; painel.setAttribute("aria-label", "Apoiar este site");
     painel.append(criar("p", "O Partitura Livre é gratuito e sem anúncios. Se ele ajudou você, pode apoiar com qualquer valor. É opcional, e tudo continua aberto para todos."));
@@ -73,6 +73,7 @@
   function fechar() {
     if (!aberto) return;
     const b = aberto; aberto = null; b.setAttribute("aria-expanded", "false"); painel.remove(); b.focus({ preventScroll: true });
+    if (voltarA !== null) { scrollTo(0, voltarA); voltarA = null; } // volta ao ponto da lista em que a pessoa estava
   }
   for (const b of document.querySelectorAll("[data-apoio]")) {
     b.replaceChildren(svg(CORACAO, "0 0 24 24", "traco"), "Apoiar este site");
@@ -81,8 +82,9 @@
       if (aberto === b) return fechar();
       if (aberto) aberto.setAttribute("aria-expanded", "false");
       if (!painel) montar();
+      voltarA = b.closest(".topo") && scrollY > 200 ? scrollY : null;
       aberto = b; b.setAttribute("aria-expanded", "true"); b.closest("[data-apoio-lugar]").append(painel);
-      painel.scrollIntoView({ block: "nearest" });
+      painel.scrollIntoView({ block: b.closest(".topo") && (voltarA !== null || innerWidth < 1280) ? "start" : "nearest" });
     };
   }
   addEventListener("keydown", e => { if (e.key === "Escape" && aberto && (painel.contains(document.activeElement) || document.activeElement === aberto)) fechar(); });
