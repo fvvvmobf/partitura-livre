@@ -49,8 +49,8 @@ window.CONFIG = {
   // Apoiar o site. Com pixCopiaECola e link vazios, o botão não aparece.
   // O código Pix é mostrado exatamente como está aqui. O link só vale se começar com https.
   apoio: {
-    pixCopiaECola: "",
-    nomeRecebedor: "",
+    pixCopiaECola: "00020126360014br.gov.bcb.pix0114587809370001075204000053039865802BR5916Fabio A Fig...do6012ITAPETININGA62070503***6304D969",
+    nomeRecebedor: "Fabio A Fig...do",
     link: ""
   },
 
