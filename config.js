@@ -46,6 +46,14 @@ window.CONFIG = {
   // Endereço usado no botão "Copiar link". Vazio usa o endereço desta própria página.
   enderecoPublico: "https://tocapartitura.blogspot.com/",
 
+  // Apoiar o site. Com pixCopiaECola e link vazios, o botão não aparece.
+  // O código Pix é mostrado exatamente como está aqui. O link só vale se começar com https.
+  apoio: {
+    pixCopiaECola: "",
+    nomeRecebedor: "",
+    link: ""
+  },
+
   // Sons, escolhidos pelo dono do site. O número é o programa de som dentro do arquivo.
   sons: {
     0: "sons/piano-a.sf3",

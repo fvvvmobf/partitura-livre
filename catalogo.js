@@ -38,6 +38,7 @@
     return linha[b.length];
   }
 
+  const FAMOSAS = new Set(raiz.DESTAQUES || []);
   function normalizar(p, i, caminhoSeguro, linkSeguro, temas) {
     if (!p || typeof p !== "object" || Array.isArray(p) || !texto(p.titulo)) return null;
     const nomes = Array.isArray(p.instrumento) ? lista(p.instrumento) : texto(p.instrumento).split(/\s*[,;/+]\s*| e /).filter(Boolean);
@@ -56,7 +57,8 @@
       id: texto(p.id) || "peca-" + i, titulo: texto(p.titulo), compositor: texto(p.compositor),
       morte: texto(p.ano_morte ?? p.ano_de_morte ?? p.compositor_morte ?? p.morte), instrumentos, arquivos,
       nivel: temNivel ? Number(p.nivel) : dif || 0, estimado: temNivel && simples(p.nivel_origem) === "estimado",
-      apelidos: lista(p.apelidos), temas: [...new Set(lista(p.temas).map(simples))].filter(t => temas.has(t)),
+      apelidos: lista(p.apelidos), vozes: p.vozes && typeof p.vozes === "object" ? p.vozes : null,
+      temas: [...new Set([...lista(p.temas).map(simples), ...(p.hino === true ? ["hinos", "religioso"] : []), ...(FAMOSAS.has(p.id) ? ["famosas"] : [])])].filter(t => temas.has(t)),
       duracao: duracao > 0 && duracao < 36000 ? Math.round(duracao) : 0, tom: texto(p.tom),
       bpm: bpm >= 20 && bpm <= 300 ? bpm : 0,
       fonte: linkSeguro(p.url_fonte), licenca: texto(p.licenca), licencaTexto: texto(p.licenca_texto), prova: linkSeguro(p.prova_licenca ?? p.prova_da_licenca ?? p.prova),

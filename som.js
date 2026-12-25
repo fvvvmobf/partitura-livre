@@ -71,6 +71,9 @@ window.Som = (function () {
   // Dois sons na mesma melodia: cada um toca mais baixo, para a soma ficar no nível normal.
   const volumeDupla = programa => 0.7 * (FORCA[programa] || 2) / volumeFinal;
 
+  // Vozes de um hino com instrumentos diferentes: acerta a força de cada som.
+  const volumeMistura = programa => Math.min(1, 0.75 * (FORCA[programa] || 2) / volumeFinal);
+
   /* A alphaTab liga o som direto na saída. Aqui entra uma mesa simples no meio:
      volume, som de sala e um limitador contra distorção. */
   function mesa(ctx) {
@@ -111,5 +114,5 @@ window.Som = (function () {
   };
   function comSala(ligar) { sala = ligar ? 0.16 : 0; if (ultima) ultima.molhado.gain.value = sala; }
 
-  return { preparar, extra, ajustarVolume, volumeDupla, comSala, get mesa() { return ultima; }, get metronomo() { return Math.min(1, 1.2 / volumeFinal); } };
+  return { preparar, extra, ajustarVolume, volumeDupla, volumeMistura, comSala, get mesa() { return ultima; }, get metronomo() { return Math.min(1, 1.2 / volumeFinal); } };
 })();

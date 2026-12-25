@@ -11,6 +11,7 @@
 
   let pecas = [], api = null, vez = 0, pedido = null;
   let bytesAtuais = null, arquivoAtual = null, pronto = false, arrastando = false, rolagemLista = 0;
+  let vozes = null, vozEscolhida = "", modoVoz = "destacar";
   let escolhas = [], canais = [], trocaVez = 0, carregadosNoTocador = new Set(), trocando = false, aoCarregarNotas = null, pecaAtual = null, contada = false;
 
   // A biblioteca que desenha e toca é grande. Ela vem depois da lista, para a página abrir rápido.
@@ -74,7 +75,7 @@
     try {
       let j = null; leve = false;
       if (CONFIG.lista && !TESTE) try { j = await pegarJson(new URL(CONFIG.lista, aqui)); leve = true; } catch (e) { console.warn("Lista leve:", e.message); }
-      if (!leve) j = await pegarJson(CONFIG.catalogo);
+      if (!leve) j = await pegarJson(TESTE ? "catalogo.json" : CONFIG.catalogo);
       const extras = Object.create(null);
       for (const e of TESTE ? [] : CONFIG.extras || []) {
         try { const x = await pegarJson(e); for (const id of Object.keys(x || {})) extras[id] = { ...extras[id], ...x[id] }; }
@@ -107,7 +108,7 @@
     vez++; pronto = false; bytesAtuais = arquivoAtual = null;
     if (pedido) { pedido.abort(); pedido = null; }
     if (api) { api.destroy(); api = null; }
-    trocaVez++; trocando = false; aoCarregarNotas = null; pecaAtual = null; contada = false; escolhas = []; canais = []; carregadosNoTocador = new Set();
+    trocaVez++; trocando = false; aoCarregarNotas = null; pecaAtual = null; contada = false; vozes = null; vozEscolhida = ""; modoVoz = "destacar"; escolhas = []; canais = []; carregadosNoTocador = new Set();
     $("partitura").replaceChildren(); $("parte").replaceChildren(); $("sons-partes").replaceChildren();
     for (const id of ["folha", "barra", "ficha", "nota-tab", "nota-andamento", "linha-parte", "sons", "sons-aviso", "sons-original", "acoes", "link-manual"]) $(id).hidden = true;
     for (const id of ["tocar", "parar", "posicao"]) $(id).disabled = true;
@@ -355,7 +356,11 @@
       conferir(); montarSons();
     }));
     api.midiLoaded.on(vale(() => { const f = aoCarregarNotas; aoCarregarNotas = null; if (f) f(); }));
-    api.midiLoad.on(vale(m => { canais = Instrumentos.aplicar(m, api.score, escolhas, AT, api.settings); }));
+    api.midiLoad.on(vale(m => {
+      if (vozes) try { canais = Vozes.aplicar(m, api.score, vozes, escolhas, AT, api.settings, Instrumentos.OPCOES); return; }
+      catch (e) { console.warn("Vozes:", e.message); vozes = null; escolhas = porParte(); if (pronto) montarSons(); }
+      canais = Instrumentos.aplicar(m, api.score, escolhas, AT, api.settings);
+    }));
     api.playerStateChanged.on(vale(e => {
       if (e.state === AT.synth.PlayerState.Playing && peca && !contada) { contada = true; Lista.tocou(peca.id); } $("tocar").textContent = e.state === AT.synth.PlayerState.Playing ? "Pausar" : "Tocar"; }));
     api.playerPositionChanged.on(vale(e => {
@@ -381,7 +386,10 @@
         api.renderTracks($("parte").value === "todas" ? score.tracks : [score.tracks[+$("parte").value]]);
       };
     }
-    escolhas = score.tracks.map(t => { const o = Instrumentos.doPrograma(t.playbackInfo.program); return { original: o, som: o, junto: null, oitava: 0 }; });
+    const porParte = () => score.tracks.map(t => { const o = Instrumentos.doPrograma(t.playbackInfo.program); return { original: o, som: o, junto: null, oitava: 0 }; });
+    escolhas = porParte();
+    vozes = peca && peca.vozes && Instrumentos.podeTrocar(score) ? Vozes.ler(score, peca.vozes) : null;
+    if (vozes) escolhas = vozes.map(v => ({ ...escolhas[v.parte], voz: v }));
     api.renderScore(score, todas ? score.tracks.map(t => t.index) : [0]);
     window.tocador = api; // usado só para testes no console
 
@@ -403,6 +411,7 @@
     if (!Instrumentos.podeTrocar(score)) return;
     const { OPCOES } = Instrumentos;
     const caixa = $("sons-partes"); caixa.replaceChildren();
+    if (vozes) return montarVozes(caixa);
     escolhas.forEach((e, i) => {
       const linha = criar("div", "", "som-parte"), nome = score.tracks.length > 1 ? score.tracks[i].name || "Parte " + (i + 1) : "";
       const seletor = (rotulo, valor, lista, aoMudar, falado) => {
@@ -419,7 +428,54 @@
     });
     $("sons").hidden = false; mostrarSons();
   }
+  /* ---------- vozes de um hino ---------- */
+  let seletorVoz = null, seletorModo = null, seletorSom = null, rotuloSom = null, avisoVoz = null;
+  function montarVozes(caixa) {
+    const linha = criar("div", "", "som-parte"), { OPCOES } = Instrumentos;
+    const campo = (rotulo, itens, aoMudar) => {
+      const l = criar("label"), t = criar("span", rotulo), s = criar("select");
+      for (const [v, n] of itens) { const o = criar("option", n); o.value = v; s.append(o); }
+      s.onchange = () => aoMudar(s.value); l.append(t, s); linha.append(l); return [s, t];
+    };
+    [seletorVoz] = campo("Vozes", [["", "Todas"], ...vozes.map(v => [v.id, v.nome])], v => {
+      vozEscolhida = v; Vozes.pintar(vozes, v, alphaTab); volumesDasVozes(); mostrarSons(); api.render();
+    });
+    [seletorModo] = campo("Como ouvir", [["destacar", "Destacar"], ["so", "Só esta"]], v => { modoVoz = v; volumesDasVozes(); });
+    [seletorSom, rotuloSom] = campo("Tocar com", [["misto", "Vários"], ["", "Som do arquivo"], ...Object.keys(OPCOES).map(k => [k, OPCOES[k].nome])],
+      v => trocarSom(vozEscolhida ? vozes.findIndex(x => x.id === vozEscolhida) : "todas", { som: v || null, oitava: 0 }));
+    avisoVoz = criar("p"); linha.append(avisoVoz); caixa.append(linha);
+    $("sons").hidden = false; mostrarSons();
+  }
+  // Só mexe no volume dos canais: a música não para nem muda de lugar.
+  function volumesDasVozes() {
+    const mistura = new Set(escolhas.map(e => e.som)).size > 1;
+    for (const c of canais) {
+      const base = mistura && c.som ? Som.volumeMistura(Instrumentos.OPCOES[c.som].programa) : 1, minha = !vozEscolhida || vozes[c.voz].id === vozEscolhida;
+      api.player.setChannelVolume(c.canal, minha ? base : modoVoz === "so" ? 0 : base * 0.3);
+    }
+  }
+  function mostrarVozes() {
+    const e = vozEscolhida ? escolhas.filter(x => x.voz.id === vozEscolhida) : escolhas, { OPCOES } = Instrumentos;
+    seletorVoz.value = vozEscolhida; seletorModo.value = modoVoz; seletorModo.closest("label").hidden = !vozEscolhida;
+    rotuloSom.textContent = vozEscolhida ? Vozes.NOMES[vozEscolhida] + " com" : "Tocar com";
+    const varios = new Set(e.map(x => x.som)).size > 1;
+    seletorSom.options[0].hidden = seletorSom.options[0].disabled = !varios;
+    seletorSom.options[1].hidden = seletorSom.options[1].disabled = !e.some(x => !x.original);
+    seletorSom.value = varios ? "misto" : e[0].som || "";
+    const frases = [], botoes = [], altura = n => (Math.abs(n) > 1 ? "duas oitavas" : "uma oitava") + (n > 0 ? " acima" : " abaixo");
+    for (const x of e) if (x.som && (x.som !== x.original || x.oitava)) {
+      const o = OPCOES[x.som], s = Vozes.situacao(x.voz, o, x.oitava), i = escolhas.indexOf(x), nome = x.voz.nome;
+      if (s.fora) frases.push(nome + ": " + (s.fora === 1 ? "uma nota não existe " + o.no + " e não vai soar." : s.fora + " notas não existem " + o.no + " e não vão soar."));
+      if (x.oitava) frases.push(nome + " está " + altura(x.oitava) + " do que está escrito.");
+      if (!x.oitava && !(s.fora && s.oitava)) continue;
+      const b = criar("button", x.oitava ? nome + " na altura escrita" : nome + " " + altura(s.oitava), "botao");
+      b.type = "button"; b.onclick = () => trocarSom(i, { oitava: x.oitava ? 0 : s.oitava }); botoes.push(b);
+    }
+    avisoVoz.replaceChildren(frases.join(" ") + (botoes.length ? " " : ""), ...botoes); avisoVoz.hidden = !frases.length;
+    $("sons-original").hidden = !mudou();
+  }
   function mostrarSons() {
+    if (vozes) return mostrarVozes();
     escolhas.forEach((e, i) => {
       if (!e.principal) return;
       e.principal.value = e.som || ""; e.segundo.value = e.junto || "";
@@ -447,10 +503,11 @@
   const avisoSom = m => { $("sons-aviso").textContent = m || ""; $("sons-aviso").hidden = !m; };
   async function trocarSom(parte, novo) {
     const antes = escolhas.map(({ som, junto, oitava }) => ({ som, junto, oitava }));
-    if (parte === null) escolhas.forEach(e => Object.assign(e, { som: e.original, junto: null, oitava: 0 })); else Object.assign(escolhas[parte], novo);
+    if (parte === null) escolhas.forEach(e => Object.assign(e, { som: e.original, junto: null, oitava: 0 })); else if (parte === "todas") escolhas.forEach(e => Object.assign(e, novo));
+    else Object.assign(escolhas[parte], novo);
     mostrarSons();
     const minha = vez, troca = ++trocaVez, ok = () => minha === vez && troca === trocaVez;
-    const programas = escolhas.flatMap((e, i) => [e.som ? Instrumentos.OPCOES[e.som].programa : api.score.tracks[i].playbackInfo.program, ...(e.junto ? [Instrumentos.OPCOES[e.junto].programa] : [])]);
+    const programas = escolhas.flatMap((e, i) => [e.som ? Instrumentos.OPCOES[e.som].programa : api.score.tracks[e.voz ? e.voz.parte : i].playbackInfo.program, ...(e.junto ? [Instrumentos.OPCOES[e.junto].programa] : [])]);
     const faltam = [...new Set(escolhas.flatMap(e => [e.som, e.junto]).filter(Boolean))].map(k => Instrumentos.OPCOES[k]).filter(o => !carregadosNoTocador.has(o.programa));
     try {
       for (const o of faltam) {
@@ -477,7 +534,8 @@
     api.loadMidiForScore();
     try { await carregou; } catch (e) { if (ok()) { trocando = false; avisoSom("A troca de som não terminou. Recarregue a página para tentar de novo."); } return; }
     if (!ok()) return;
-    for (const c of canais) api.player.setChannelVolume(c.canal, c.dupla ? Som.volumeDupla(c.som ? Instrumentos.OPCOES[c.som].programa : -1) : 1);
+    if (vozes) volumesDasVozes();
+    else for (const c of canais) api.player.setChannelVolume(c.canal, c.dupla ? Som.volumeDupla(c.som ? Instrumentos.OPCOES[c.som].programa : -1) : 1);
     aplicarRepeticao();
     api.metronomeVolume = $("metronomo").checked ? Som.metronomo : 0;
     api.playbackSpeed = $("velocidade").value / 100;
