@@ -54,6 +54,15 @@ window.CONFIG = {
     link: ""
   },
 
+  // Cartões de "Você também pode gostar", no fim da lista. O endereço precisa começar com https.
+  // Para pôr outro, copie o bloco entre chaves e separe com vírgula. Com [] nada aparece.
+  recomendados: [
+    { titulo: "Bíblia de todo dia", texto: "Um devocional por dia.", botao: "Ler o blog", endereco: "https://bibliadetododia.blogspot.com" }
+  ],
+
+  // Banco que guarda o número de visitas. Vazio ("") desliga o contador.
+  contador: "https://partitura-livre-chat-default-rtdb.firebaseio.com",
+
   // Sons, escolhidos pelo dono do site. O número é o programa de som dentro do arquivo.
   sons: {
     0: "sons/piano-a.sf3",

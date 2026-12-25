@@ -54,6 +54,9 @@
     <input id="arquivo" type="file" class="so-leitor" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl">
     <label for="arquivo" class="botao">Abrir meu arquivo</label>
   </section>
+  <section id="recomendados" class="recomendados" aria-labelledby="titulo-recomendados" hidden>
+    <h2 id="titulo-recomendados">Você também pode gostar</h2>
+  </section>
 </main>
 
 <main id="tela-peca" hidden>
@@ -118,13 +121,16 @@
   <div data-apoio-lugar><button type="button" class="botao apoiar" data-apoio hidden>Apoiar este site</button></div>
   <p>As partituras deste site são de domínio público ou de uso livre, conforme informado pela fonte de cada uma. Não podemos garantir que isso valha em todos os países. Se você acredita que alguma viola direitos autorais, avise pelo formulário, dizendo qual é a peça. Ela sai do ar enquanto analisamos e, se for o caso, é retirada de vez.</p>
   <p><a data-aviso hidden>Avisar sobre uma partitura</a></p>
-  <p>Este site não tem anúncios e não usa ferramentas para acompanhar visitas. O GitHub, onde ele fica hospedado, e o Google, no blog e no formulário de avisos, podem registrar acessos. Favoritas e peças recentes ficam guardadas só no seu navegador.</p>
+  <p>Este site não tem anúncios e não usa ferramentas para acompanhar visitas. O contador só soma as visitas e não guarda quem visitou. O GitHub, onde o site fica hospedado, e o Google, no blog, no contador e no formulário de avisos, podem registrar acessos. Favoritas e peças recentes ficam guardadas só no seu navegador.</p>
   <p>Partitura e som feitos com <a href="https://alphatab.net" target="_blank" rel="noopener noreferrer">alphaTab</a>. Veja as <a href="licencas.html">licenças dos programas usados</a>.</p>
+  <p id="visitas" hidden></p>
 </footer>
 
 <script src="config.js"></script>
 <script src="rodape.js"></script>
 <script src="apoio.js"></script>
+<script src="recomendados.js"></script>
+<script src="contador.js"></script>
 <script src="temas.js"></script>
 <script src="destaques.js"></script>
 <script src="catalogo.js"></script>

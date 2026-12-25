@@ -242,3 +242,11 @@ input[type=range]{height:2.75rem;margin:0}
   .topo .apoiar svg{margin:0}
   #tela-lista{padding-top:1.25rem}
 }
+
+/* Você também pode gostar */
+.recomendados{border-top:1px solid var(--borda);padding:1.25rem 0}
+.recomendados ul{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.75rem}
+.recomendados li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;max-width:33.5rem;padding:.9rem 1rem;border:1px solid var(--ouro-escuro);border-left:4px solid var(--ouro);border-radius:.6rem;background:var(--lamina);box-shadow:var(--brilho)}
+.recomendados h3{margin:0;font-size:1.15rem;line-height:1.3;color:var(--ouro-claro)}
+.recomendados li p{margin:0;color:var(--suave)}
+@media print{.recomendados{display:none}}
