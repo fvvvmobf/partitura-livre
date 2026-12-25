@@ -226,6 +226,7 @@
   // Devolve os avisos que aparecem em cima da partitura.
   function preparar(score, peca) {
     Arrumar.estrutura(score);
+    Ordem.usar(score, peca && peca.id);
     const violao = peca && peca.instrumentos.length === 1 && /violao|guitarra/.test(simples(peca.instrumentos[0]));
     const nota = [];
     for (const faixa of score.tracks) for (const pauta of faixa.staves) {
@@ -307,9 +308,10 @@
     s.player.resetPlaybackRangeOnClick = false;
     s.display.resources.secondaryGlyphColor = s.display.resources.mainGlyphColor; // todas as vozes em preto
     s.display.resources.staffLineColor = new AT.model.Color(108, 108, 108); // também é a cor do crédito "alphaTab.net", que precisa ser legível
+    Ordem.ligar(AT);
     const E = AT.NotationElement;
     // Título e autor já aparecem no alto da página.
-    for (const e of [E.ScoreTitle, E.ScoreSubTitle, E.ScoreArtist, E.ScoreAlbum]) s.notation.elements.set(e, false);
+    for (const e of [E.ScoreTitle, E.ScoreSubTitle, E.ScoreArtist, E.ScoreAlbum, E.ScoreWords, E.ScoreMusic, E.ScoreWordsAndMusic]) s.notation.elements.set(e, false);
     // A biblioteca escreve "All Rights Reserved" sozinha. Nas peças livres isso seria falso; a licença certa está na ficha.
     if (peca) s.notation.elements.set(E.ScoreCopyright, false);
 

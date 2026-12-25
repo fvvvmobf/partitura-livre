@@ -8,7 +8,8 @@
   const RE_GRAVE = [64, 59, 55, 50, 45, 38]; // sexta corda em ré
   const LARGURA = 40;                        // caminhos mantidos a cada passo
   const abertura = casas => { let a = 99, b = 0; for (const c of casas) if (c > 0) { a = Math.min(a, c); b = Math.max(b, c); } return b ? [b - a, a] : [0, 0]; };
-  const limite = menor => menor >= 8 ? 5 : 4; // lá em cima as casas são mais estreitas
+  const LIMITE = 4; // casas de abertura da mão
+  const limite = () => LIMITE;
 
   // Todas as formas de tocar as alturas juntas, respeitando a abertura da mão.
   function formas(alturas, afinacao) {
@@ -110,7 +111,14 @@
       if (g.impossivel) semPosicao.add(g.compasso);
       if (passos[i].corta) encurtadas.add(g.compasso);
       for (const n of g.livres) { const item = passos[i].itens.find(x => x.altura === n.altura); if (item) marcar(n, item); }
-      for (const n of g.ligadas) { const item = feitas.get(n.nota.tieOrigin); if (item) marcar(n, item); }
+      // Nota ligada que a mão já soltou, por corda ocupada ou distância, fica sem número.
+      const juntas = g.livres.map(n => feitas.get(n.nota)).filter(Boolean);
+      for (const n of g.ligadas) {
+        const item = feitas.get(n.nota.tieOrigin);
+        if (!item) continue;
+        const cabe = !juntas.some(x => x.c === item.c && x.casa !== item.casa) && abertura([...juntas, item].map(x => x.casa))[0] <= LIMITE;
+        if (cabe) { marcar(n, item); juntas.push(item); } else encurtadas.add(g.compasso);
+      }
     });
     if (!feitas.size) { pauta.stringTuning.tunings = []; pauta.stringTuning.finish(); return null; }
     return { semPosicao: [...semPosicao], encurtadas: [...encurtadas] };

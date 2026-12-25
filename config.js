@@ -23,7 +23,6 @@ window.CONFIG = {
   // Peças retiradas do site. Coloque aqui o id, que aparece no link depois de #peca=
   // Exemplo: ["piano-fulano-valsa", "violao-sicrano-estudo"]
   retiradas: [
-    "piano-ravel-sonatina",
     "piano-scarlatti-sonata-em-si-menor-k-27",
     "piano-chopin-sonata-para-piano-no-2-em-si-bemol-menor-op-35-com-a-marcha-funebre",
     "piano-chopin-sonata-para-piano-no-3-em-si-menor-op-58",
@@ -45,7 +44,7 @@ window.CONFIG = {
   ],
 
   // Endereço usado no botão "Copiar link". Vazio usa o endereço desta própria página.
-  enderecoPublico: "",
+  enderecoPublico: "https://tocapartitura.blogspot.com/",
 
   // Sons, escolhidos pelo dono do site. O número é o programa de som dentro do arquivo.
   sons: {

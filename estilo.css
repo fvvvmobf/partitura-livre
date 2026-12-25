@@ -189,8 +189,24 @@ input[type=range]{height:2.75rem;margin:0}
   #impressao svg{display:block}
   :root{color-scheme:light;--tinta:#000;--suave:#333}
   html,body{background:#fff;color:#000}
-  body::before,.barra,.voltar,.baixar,.sons,.acoes,.avisar-peca,.linha-parte,.at-cursors{display:none!important}
+  body::before,.barra,.voltar,.baixar,.sons,.acoes,.avisar-peca,.linha-parte,.at-cursors,.rodape-geral{display:none!important}
   .folha{box-shadow:none;margin:0;padding:0}
   .aviso{background:none;color:#000;border-color:#999}
   a,dd,.rodape{color:#000}
 }
+
+/* Nome do site em dourado, com um brilho de espelho que vai até a última letra e volta. */
+.topo h1{display:table;font-size:2.25rem;letter-spacing:.01em;color:var(--ouro)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  @media screen{
+    .topo h1{
+      background-image:linear-gradient(105deg,transparent 43%,rgba(255,255,255,.75) 48%,#fff 50%,rgba(255,255,255,.75) 52%,transparent 57%),linear-gradient(180deg,#fbe7b0 0,#edc566 46%,#cf9a35 52%,#e9bf62 100%);
+      background-size:300% 100%,100% 100%;background-position:100% 0,0 0;background-repeat:no-repeat;
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+      animation:espelho 2.8s ease-in-out infinite alternate}
+  }
+}
+@keyframes espelho{from{background-position:85% 0,0 0}to{background-position:15% 0,0 0}}
+@media (max-width:480px){.topo h1{font-size:1.9rem}}
+@media (prefers-reduced-motion:reduce){.topo h1{animation:none}}
+@media (forced-colors:active){.topo h1{background:none;-webkit-text-fill-color:currentColor;animation:none}}

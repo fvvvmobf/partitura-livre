@@ -11,7 +11,7 @@
   const IGUAIS = {};
   for (const g of ["noturno nocturne nocturno nocturnes noturnos", "luar moonlight", "elisa elise", "valsa waltz valse walzer valsas", "minueto minuet menuet menuett", "preludio prelude praludium preludios preludes",
     "estudo etude study estudio estudos etudes", "marcha march marche", "violao guitar guitarre", "violino violin", "sonata sonate", "op opus", "sonho dream traumerei", "gota raindrop", "danca dance danse tanz dancas",
-    "concerto concert konzert", "natal christmas noel", "cancao song chanson lied", "primavera spring", "minuto minute", "turca turkish turco"]) {
+    "concerto concert konzert", "natal christmas noel", "cancao song chanson lied", "primavera spring", "minuto minute", "clair claro", "luna lune lua", "turca turkish turco"]) {
     const p = g.split(" "); for (const x of p) IGUAIS[x] = p[0];
   }
   const VAZIAS = new Set("a o e as os um uma de da do das dos d em no na para por pour fur for the of la le les du des n nr numero".split(" "));
