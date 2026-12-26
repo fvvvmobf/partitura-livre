@@ -610,6 +610,7 @@
   $("de").onchange = $("ate").onchange = () => { if ($("repetir").checked) aplicarRepeticao(); };
   $("ajustes").onclick = () => { const abrir = $("painel").hidden; $("painel").hidden = !abrir; $("ajustes").setAttribute("aria-expanded", String(abrir)); };
   $("arquivo").onchange = () => { const f = $("arquivo").files[0]; $("arquivo").value = ""; if (f) abrirProprio(f); };
+  $("voltar-lista").onclick = () => document.querySelector(".voltar").click();
   document.querySelector(".voltar").onclick = e => { e.preventDefault(); if (location.hash) location.hash = voltarPara; else rota(); };
 
   let voltarPara = "", catalogoOk = false;
