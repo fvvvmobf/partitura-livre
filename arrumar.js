@@ -296,20 +296,21 @@
   }
 
   /* ---------- nomes das partes ---------- */
+  const ehSolo = nome => /\bsolo\b|\bsolista\b/.test(simples(nome));
   function nomeParte(nome, programa) {
     const t = simples(nome).replace(/\s+/g, " ").trim();
     const n = (/(?:^|[\s.])(\d{1,2}|i{1,3}|iv)\.?$/.exec(t) || [])[1];
     const num = n ? " " + ({ i: 1, ii: 2, iii: 3, iv: 4 }[n] || n) : "";
     const pares = [
       [/viola da gamba|gamba/, "Viola da gamba"], [/violonc|\bcello|\bvc\b/, "Violoncelo"], [/contrab|double bass/, "Contrabaixo"],
-      [/viol[io]n|violine|geige|violon|housle|バイオリン|ヴァイオリン|^vl?n\b|^vl\b/, "Violino"], [/^viola\b|bratsche|^vla\b|^alto$/, "Viola"],
+      [/viol[io]n|violine|geige|violon|housle|バイオリン|ヴァイオリン|^vl?n\b|^vl\b/, "Violino"], [/^violas?\b|bratsche|^vla\b|^alto$/, "Viola"],
       [/pian|klavi|zongora|flugel|vleugel|ハーフシーコート|^pf\b|^pno\b|ヒアノ|ピアノ/, "Piano"], [/harpsi|cembalo|clavec|cravo/, "Cravo"], [/organ|orgel|orgue|orgao/, "Órgão"],
       [/guit|chitarra|gitarre|キター|ギター|violao/, "Violão"], [/flut|flauta/, "Flauta"], [/oboe/, "Oboé"], [/clarin/, "Clarinete"], [/fagot|bassoon/, "Fagote"],
       [/voice|voz|gesang|canto|vocal|soprano|chant/, "Voz"], [/drum|percus|bateria/, "Percussão"], [/bass|baixo/, "Baixo"]
     ];
     const cru = String(nome || "").toLowerCase();
     const p = pares.find(([r]) => r.test(t) || r.test(cru));
-    if (p) return p[1] + num;
+    if (p) return p[1] + (ehSolo(nome) ? " solo" : num);
     const porSom = programa < 8 ? "Piano" : programa === 40 ? "Violino" : programa >= 24 && programa < 32 ? "Violão" : "";
     if (!t || /^(track|part|parte|instrument|staff|musicxml)\b/.test(t) || !/[a-z]/.test(t)) return (porSom || "Parte") + num;
     return String(nome).trim();

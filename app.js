@@ -51,7 +51,7 @@
   }
 
   /* ---------- catálogo ---------- */
-  const RETIRADAS = new Set(Array.isArray(CONFIG.retiradas) ? CONFIG.retiradas.map(String) : []);
+  const RETIRADAS = new Set(Array.isArray(CONFIG.retiradas) ? CONFIG.retiradas.concat(Object.keys(CONFIG.trocadas || {})).map(String) : []);
   async function pegarJson(caminho) {
     const r = await fetch(new URL(caminho, BASE), { cache: "no-cache" });
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -109,6 +109,7 @@
     vez++; pronto = false; bytesAtuais = arquivoAtual = null;
     if (pedido) { pedido.abort(); pedido = null; }
     if (api) { api.destroy(); api = null; }
+    TelaAcesa.mudar(false);
     trocaVez++; trocando = false; aoCarregarNotas = null; pecaAtual = null; contada = false; vozes = null; vozEscolhida = ""; modoVoz = "destacar"; escolhas = []; canais = []; carregadosNoTocador = new Set();
     $("partitura").replaceChildren(); $("parte").replaceChildren(); $("sons-partes").replaceChildren();
     for (const id of ["folha", "barra", "ficha", "nota-tab", "nota-andamento", "linha-parte", "sons", "sons-aviso", "sons-original", "acoes", "link-manual"]) $(id).hidden = true;
@@ -132,7 +133,7 @@
     if (p.nivel) linha(p.estimado ? "Nível estimado" : "Nível", NIVEIS[p.nivel]);
     if (p.duracao) linha("Duração", Lista.tempo(p.duracao));
     linha("Crédito", textoComLinks(p.credito));
-    linha("Licença", [p.licenca || (p.licencaTexto ? "" : "Não informada"), p.licencaTexto].filter(Boolean).join(". "));
+    linha("Licença", textoComLinks([p.licenca || (p.licencaTexto ? "" : "Não informada"), p.licencaTexto].filter(Boolean).join(". ")));
     if (p.prova) linha("Prova da licença", ligar(p.prova));
     if (p.fonte) linha("Fonte", ligar(p.fonte)); else linha("Fonte", "Não informada");
     linha("Observações", p.obs);
@@ -264,8 +265,9 @@
       // Quando o arquivo não define o instrumento, usa o que o catálogo diz.
       const so = peca.instrumentos.length === 1 && score.tracks.length === 1 ? { violino: 40, violao: 24, piano: 0 }[simples(peca.instrumentos[0])] : undefined;
       let violinos = 0;
-      const nomes = score.tracks.map(f => {
-        const i = f.playbackInfo, nome = Arrumar.nomeParte(f.name, i.program);
+      const partes = score.tracks.map(f => Arrumar.nomeParte(f.name, f.playbackInfo.program)), solista = Instrumentos.temSolista(partes);
+      const nomes = score.tracks.map((f, k) => {
+        const i = f.playbackInfo, nome = solista ? partes[k].replace(/ (\d)$/, (_, n) => " " + (["", "I", "II", "III", "IV"][n] || n)) : partes[k];
         if (so !== undefined) i.program = so;
         else if (/^Violino/.test(nome)) i.program = 40; else if (/^Piano/.test(nome)) i.program = 0; else if (/^Violão/.test(nome)) i.program = 24;
         // Em duos, o segundo violino usa o outro som, para dar para distinguir.
@@ -275,7 +277,7 @@
       score.tracks.forEach((f, i) => {
         const iguais = nomes.filter(n => n === nomes[i]).length;
         f.name = iguais > 1 ? nomes[i] + " " + (nomes.slice(0, i).filter(n => n === nomes[i]).length + 1) : nomes[i];
-        f.shortName = "";
+        f.shortName = solista ? f.name : ""; // sem isto, o nome na pauta seria cortado em 10 letras
       });
     }
     $("nota-tab").textContent = nota.join(" "); $("nota-tab").hidden = !nota.length;
@@ -374,9 +376,10 @@
       if (vozes) try { canais = Vozes.aplicar(m, api.score, vozes, escolhas, AT, api.settings, Instrumentos.OPCOES); return; }
       catch (e) { console.warn("Vozes:", e.message); vozes = null; escolhas = porParte(); if (pronto) montarSons(); }
       canais = Instrumentos.aplicar(m, api.score, escolhas, AT, api.settings);
+      if (peca) try { Instrumentos.equilibrar(m, api.score, api.score.tracks.map(t => t.name), AT); } catch (e) { console.warn("Equilíbrio:", e.message); }
     }));
     api.playerStateChanged.on(vale(e => {
-      if (e.state === AT.synth.PlayerState.Playing && peca && !contada) { contada = true; Lista.tocou(peca.id); } $("tocar").textContent = e.state === AT.synth.PlayerState.Playing ? "Pausar" : "Tocar"; }));
+      if (e.state === AT.synth.PlayerState.Playing && peca && !contada) { contada = true; Lista.tocou(peca.id); } $("tocar").textContent = e.state === AT.synth.PlayerState.Playing ? "Pausar" : "Tocar"; TelaAcesa.mudar(e.state === AT.synth.PlayerState.Playing); }));
     api.playerPositionChanged.on(vale(e => {
       $("tempo").textContent = relogio(e.currentTime) + " / " + relogio(e.endTime);
       if (!arrastando && e.endTime) {
@@ -390,11 +393,13 @@
     $("de").max = $("ate").max = n; $("de").value = 1; $("ate").value = Math.min(4, n);
 
     // Peças do acervo mostram tudo. Arquivos grandes de banda começam pela primeira parte.
-    const todas = score.tracks.length <= (peca ? 6 : 2);
+    // No celular, concerto com solista começa pela parte do solista. O som continua com todos.
+    const solo = peca && score.tracks.length > 4 && innerWidth < 560 && Instrumentos.temSolista(score.tracks.map(t => t.name)) ? score.tracks.findIndex(t => / solo$/.test(t.name)) : -1;
+    const todas = solo < 0 && score.tracks.length <= (peca ? 6 : 2), primeira = Math.max(0, solo);
     if (score.tracks.length > 1) {
       const opcao = (v, t) => { const o = criar("option", t); o.value = v; return o; };
-      $("parte").replaceChildren(opcao("todas", "Todas"), ...score.tracks.map((t, i) => opcao(i, t.name || "Parte " + (i + 1))));
-      $("parte").value = todas ? "todas" : "0"; $("linha-parte").hidden = false;
+      $("parte").replaceChildren(opcao("todas", score.tracks.length > 4 ? "Todas as partes" : "Todas"), ...score.tracks.map((t, i) => opcao(i, t.name || "Parte " + (i + 1))));
+      $("parte").value = todas ? "todas" : String(primeira); $("linha-parte").hidden = false;
       $("parte").onchange = () => {
         avisar("Desenhando a partitura..."); desenhou = false;
         api.renderTracks($("parte").value === "todas" ? score.tracks : [score.tracks[+$("parte").value]]);
@@ -404,7 +409,7 @@
     escolhas = porParte();
     vozes = peca && peca.vozes && Instrumentos.podeTrocar(score) ? Vozes.ler(score, peca.vozes) : null;
     if (vozes) escolhas = vozes.map(v => ({ ...escolhas[v.parte], voz: v }));
-    api.renderScore(score, todas ? score.tracks.map(t => t.index) : [0]);
+    api.renderScore(score, todas ? score.tracks.map(t => t.index) : [primeira]);
     window.tocador = api; // usado só para testes no console
 
     const percussao = score.tracks.some(t => t.staves.some(p => p.isPercussion));
@@ -627,6 +632,8 @@
     voltarPara = Lista.endereco;
     const p = pecas.find(x => x.id === id);
     if (p) { abrirPeca(p); return; }
+    const nova = CONFIG.trocadas && Object.hasOwn(CONFIG.trocadas, id) && CONFIG.trocadas[id];
+    if (nova && pecas.some(x => x.id === nova)) { location.replace("#peca=" + encodeURIComponent(nova)); return; }
     limpar(); mostrarTela(true);
     if (RETIRADAS.has(id)) { cabecalho("Esta partitura foi retirada", ""); avisar("Esta partitura foi retirada do site. Volte e escolha outra."); }
     else if (!catalogoOk) { cabecalho("Lista indisponível", ""); avisar("Não foi possível carregar a lista de peças. Confira a internet e recarregue a página.", true); }

@@ -11,6 +11,98 @@
   const doPrograma = p => Object.keys(OPCOES).find(k => OPCOES[k].programa === p) || null;
   const ehNota = e => e.noteKey !== undefined;
 
+  /* ---------- solista à frente das cordas ---------- */
+  /* Vale só para peça com uma parte "solo" e o resto de cordas, com ou sem canto. O canto fica como está. Calcula quanto cada parte soa e baixa as cordas
+     nos trechos do solista, para o solo ficar uns ALVO decibéis acima da soma delas. Quando todos tocam juntos, a orquestra cresce.
+     Usa o controle de volume do próprio MIDI. As notas, a ordem e as durações não mudam. */
+  const ALVO = 5, JUNTOS = 0.7, MENOR = 0.13, PASSO = 960;
+  // Medidas dos sons do site, por programa: tempo de ataque e de sobra em segundos, e nível em decibéis.
+  const SOM = { 0: [0.01, 0.1, -24], 24: [0.01, 0.1, -21], 40: [0.15, 0.1, -18.7], 110: [0.07, 0.1, -19.6], 41: [0.1, 0.4, -22.6], 42: [0.1, 0.4, -21.2], 43: [0.1, 0.4, -21.2], 48: [0.1, 0.4, -21.2] };
+  const ehCorda = n => /^(Violino|Viola|Violoncelo|Contrabaixo)( |$)/.test(n), ehVoz = n => /^(Voz|Soprano|Contralto|Tenor)( |$)/.test(n);
+  function temSolista(nomes) {
+    return nomes.length > 2 && nomes.filter(n => / solo$/.test(n)).length === 1 && nomes.every(n => ehCorda(n) || ehVoz(n)) && nomes.filter(ehCorda).length > 2;
+  }
+  function equilibrar(midi, score, nomes, AT) {
+    if (!temSolista(nomes)) return false;
+    const trilha = midi.tracks.find(t => t.events.some(ehNota));
+    if (!trilha) return false;
+    const solo = nomes.findIndex(n => / solo$/.test(n)), peso = nomes.map(n => /^Violino/.test(n) ? 1 : 0.6);
+    // Tempo em segundos de cada momento.
+    const ritmo = trilha.events.concat(...midi.tracks.filter(t => t !== trilha).map(t => t.events)).filter(e => e.beatsPerMinute).sort((a, b) => a.tick - b.tick);
+    const marcas = []; let s = 0, antes = 0, bpm = ritmo.length ? ritmo[0].beatsPerMinute : 120;
+    for (const e of ritmo) { s += (e.tick - antes) / 16 / bpm; antes = e.tick; bpm = e.beatsPerMinute; marcas.push([antes, s, bpm]); }
+    const hora = t => { const m = marcas.findLast(x => x[0] <= t) || [0, 0, bpm]; return m[1] + (t - m[0]) / 16 / m[2]; };
+    const programa = new Map(), base = new Map(), dono = new Map(), abertas = new Map(), notas = [];
+    for (const e of trilha.events) {
+      if (e.program !== undefined) programa.set(e.channel, e.program);
+      else if (e.controller === 7 && !base.has(e.channel)) base.set(e.channel, e.value);
+      if (!ehNota(e) || !(e.track >= 0 && e.track < nomes.length)) continue;
+      if (ehVoz(nomes[e.track])) continue;
+      dono.set(e.channel, e.track);
+      const k = e.channel * 1000 + e.noteKey, fila = abertas.get(k) || abertas.set(k, []).get(k);
+      if (e instanceof AT.midi.NoteOnEvent) { const n = { parte: e.track, em: e.tick, fim: e.tick, tecla: e.noteKey, forca: e.noteVelocity / 127, som: programa.get(e.channel) }; fila.push(n); notas.push(n); }
+      else if (fila.length) fila.shift().fim = e.tick;
+    }
+    // Cada tempo é do solista, ou de todos juntos quando o solo e outra parte tocam a mesma linha, ou quando o solo descansa.
+    const doSolista = new Set(notas.filter(n => n.parte === solo).map(n => n.em * 200 + n.tecla)), tempos = [];
+    const novoTempo = () => ({ solo: 0, cordas: 0, soa: false, notas: nomes.map(() => 0), iguais: nomes.map(() => 0) });
+    for (const n of notas) {
+      const primeiro = Math.floor(n.em / PASSO), t = tempos[primeiro] ||= novoTempo();
+      t.notas[n.parte]++;
+      if (n.parte !== solo && doSolista.has(n.em * 200 + n.tecla)) t.iguais[n.parte]++;
+      // Energia da nota, repartida pelos tempos em que ela soa.
+      const [ataque, sobra, nivel] = SOM[n.som] || SOM[42], inicio = hora(n.em);
+      const ate = d => { const x = Math.exp(-d / ataque); return d - 2 * ataque * (1 - x) + ataque / 2 * (1 - x * x) + sobra * (1 - x) ** 2; };
+      let antes = 0;
+      for (let i = primeiro; i === primeiro || i * PASSO < n.fim; i++) {
+        const u = tempos[i] ||= novoTempo(), total = ate(hora(Math.min(n.fim, (i + 1) * PASSO)) - inicio), e = 10 ** (nivel / 10) * n.forca ** 2 * (total - antes);
+        antes = total;
+        if (n.parte === solo) { u.solo += e; if (i > primeiro) u.soa = true; } else u.cordas += e * peso[n.parte] ** 2;
+      }
+    }
+    const doSolo = []; let agora = false, vazio = 0;
+    for (let i = 0; i < tempos.length; i++) {
+      const t = tempos[i];
+      if (t && t.notas[solo]) {
+        // Olha também os tempos vizinhos, para uma nota igual por acaso não contar.
+        const perto = [tempos[i - 1], t, tempos[i + 1]].filter(Boolean), soma = (c, p) => perto.reduce((x, y) => x + y[c][p], 0), n = soma("notas", solo);
+        agora = !nomes.some((_, p) => p !== solo && soma("iguais", p) > 0.6 * Math.max(n, soma("notas", p))); vazio = 0;
+      }
+      else if (!t || !t.soa) { if (++vazio > 1) agora = false; }
+      doSolo[i] = agora;
+    }
+    // Trechos do solista, divididos em pedaços de até 8 tempos para acompanhar a música sem sobe e desce.
+    const mudancas = [[0, JUNTOS]];
+    for (let i = 0; i < doSolo.length;) {
+      if (!doSolo[i]) { i++; continue; }
+      let f = i; while (doSolo[f]) f++;
+      const n = Math.max(1, Math.round((f - i) / 8)), pedacos = Array.from({ length: n }, (_, k) => {
+        const de = i + Math.round((f - i) * k / n), ate = i + Math.round((f - i) * (k + 1) / n), l = tempos.slice(de, ate).filter(Boolean);
+        return { de, solo: l.reduce((x, t) => x + t.solo, 0), cordas: l.reduce((x, t) => x + t.cordas, 0) };
+      });
+      pedacos.forEach((p, k) => {
+        const v = p.solo && p.cordas ? Math.sqrt(p.solo / p.cordas) * 10 ** (-ALVO / 20) : 1, em = p.de * PASSO;
+        mudancas.push([em, Math.min(JUNTOS, Math.max(MENOR, v))]);
+      });
+      // Volta para todos na primeira nota depois do trecho.
+      if (f < doSolo.length) mudancas.push([f * PASSO, JUNTOS]);
+      i = f;
+    }
+    const novos = [];
+    for (const [canal, parte] of dono) if (parte !== solo) {
+      let ultimo = -1;
+      for (const [em, v] of mudancas) {
+        const valor = Math.max(1, Math.round((base.get(canal) ?? 127) * Math.cbrt(v * peso[parte]))); // o MIDI eleva o volume ao cubo
+        if (valor !== ultimo) novos.push(new AT.midi.ControlChangeEvent(parte, em, canal, 7, ultimo = valor));
+      }
+    }
+    const ordem = [...trilha.events, ...novos].map((e, k) => [e, k, ehNota(e) ? 1 : e.type === AT.midi.MidiEventType?.EndOfTrack ? 2 : 0]);
+    ordem.sort((a, b) => a[0].tick - b[0].tick || a[2] - b[2] || a[1] - b[1]);
+    trilha.events.splice(0, trilha.events.length);
+    for (const [e] of ordem) trilha.events.push(e);
+    return true;
+  }
+
   // Só dá para trocar quando cada parte tem seu próprio canal.
   function podeTrocar(score) {
     const vistos = new Set();
@@ -19,7 +111,7 @@
       const c = new Set([t.playbackInfo.primaryChannel, t.playbackInfo.secondaryChannel]);
       for (const x of c) { if (vistos.has(x)) return false; vistos.add(x); }
     }
-    return score.tracks.length <= 4;
+    return score.tracks.length <= 6;
   }
   function eventosDaDireita(score, AT, settings) {
     const guarda = score.tracks.map(t => t.staves);
@@ -104,5 +196,5 @@
     for (const [e] of ordem) trilha.events.push(e);
     return canais;
   }
-  raiz.Instrumentos = { OPCOES, doPrograma, podeTrocar, situacao, aplicar };
+  raiz.Instrumentos = { OPCOES, doPrograma, podeTrocar, temSolista, equilibrar, situacao, aplicar };
 })(typeof window === "undefined" ? globalThis : window);

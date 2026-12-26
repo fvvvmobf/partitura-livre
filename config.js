@@ -43,6 +43,12 @@ window.CONFIG = {
     "piano-schubert-serenata-standchen-transcricao-de-liszt"
   ],
 
+  // Peças trocadas por uma versão completa. O link antigo abre a nova. A antiga não aparece mais na lista.
+  trocadas: {
+    "piano-attwood-sonatina-em-sol-maior": "piano-attwood-sonatina-em-sol-maior-completa",
+    "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19": "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19-mutopia"
+  },
+
   // Endereço usado no botão "Copiar link". Vazio usa o endereço desta própria página.
   enderecoPublico: "https://tocapartitura.blogspot.com/",
 
