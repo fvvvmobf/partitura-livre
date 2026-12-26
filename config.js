@@ -67,7 +67,7 @@ window.CONFIG = {
   // Estes dados são públicos por natureza. Quem protege o banco são as regras, em chat/regras.json.
   // As palavras trocadas por *** ficam em chat/palavras.js.
   chat: {
-    loginDono: false, // true liga a página dono.html, depois que a entrada com Google estiver ativada
+    loginDono: true,  // true liga a página dono.html, depois que a entrada com Google estiver ativada
     firebase: {
       apiKey: "AIzaSyAz1eZYO59imy5J2PiDZWQc-_WK_-iN_5A",
       authDomain: "partitura-livre-chat.firebaseapp.com",
