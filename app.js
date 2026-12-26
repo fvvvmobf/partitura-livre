@@ -130,7 +130,7 @@
     linha("Tom", p.tom);
     if (p.nivel) linha(p.estimado ? "Nível estimado" : "Nível", NIVEIS[p.nivel]);
     if (p.duracao) linha("Duração", Lista.tempo(p.duracao));
-    linha("Crédito", p.credito);
+    linha("Crédito", textoComLinks(p.credito));
     linha("Licença", [p.licenca || (p.licencaTexto ? "" : "Não informada"), p.licencaTexto].filter(Boolean).join(". "));
     if (p.prova) linha("Prova da licença", ligar(p.prova));
     if (p.fonte) linha("Fonte", ligar(p.fonte)); else linha("Fonte", "Não informada");
@@ -156,6 +156,16 @@
       setTimeout(() => { c.textContent = "Copiar link"; }, 4000);
     };
     $("acoes").hidden = false;
+  }
+  // Alguns créditos obrigatórios pedem o link da fonte no meio do texto.
+  function textoComLinks(texto) {
+    if (!texto) return null;
+    const s = criar("span"); let fim = 0;
+    for (const m of texto.matchAll(/https?:\/\/[^\s<>()"]+?(?=[.,;)]*(?:\s|$))/g)) {
+      const a = criar("a", m[0]); a.href = m[0]; a.target = "_blank"; a.rel = "noopener noreferrer";
+      s.append(texto.slice(fim, m.index), a); fim = m.index + m[0].length;
+    }
+    s.append(texto.slice(fim)); return s;
   }
   function ligar(url) {
     const a = criar("a", new URL(linkSeguro(url)).hostname.replace(/^www\./, ""));

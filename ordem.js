@@ -87,6 +87,8 @@
       }
       let sai = -1, coda = -1, fim = -1;
       for (let k = alvo; k < i && sai < 0; k++) if (tem(k, ATE_CODA)) sai = k;
+      // Há arquivos que marcam o "To Coda" com o mesmo sinal da Coda: um antes do salto e outro depois.
+      if (sai < 0 && mbs.some((_, k) => k > i && tem(k, CODA))) for (let k = alvo; k < i && sai < 0; k++) if (tem(k, CODA)) sai = k;
       if (sai >= 0) {
         for (let k = i + 1; k < n && coda < 0; k++) if (tem(k, CODA)) coda = k;
         if (coda < 0) for (let k = i; k > sai && coda < 0; k--) if (tem(k, CODA)) coda = k;
@@ -102,7 +104,8 @@
 
     if (caso.salto) saltos.push({ em: caso.salto[0] - 1, alvo: caso.salto[1] - 1, fim: caso.salto[2] - 1 });
 
-    /* Caminhada. Depois de um salto, as repetições não se repetem e vale a última casa. */
+    /* Caminhada. Depois de um salto, as repetições não se repetem e vale a última casa,
+       a não ser que o Fine ou o "To Coda" esteja em outra: então vale a casa que tem a marca. */
     const o = [], feitos = new Set();
     let i = 0, ativo = null, passe = new Map();
     const grupoDe = k => grupos.find(g => k >= g.abre && k <= g.fim);
@@ -113,7 +116,8 @@
       if (g && g.casas) {
         c = g.casas.find(x => i >= x.de && i <= x.ate);
         if (c) {
-          const certa = unica ? (g.casas.length > 1 ? g.casas[g.casas.length - 1] : null) : g.casas.find(x => x.quais & (1 << (p - 1))) || (g.casas.length > 1 ? g.casas[g.casas.length - 1] : null);
+          const marca = unica && g.casas.find(x => [ativo.sai, ativo.fim].some(m => m >= x.de && m <= x.ate));
+          const certa = marca ? marca : unica ? (g.casas.length > 1 ? g.casas[g.casas.length - 1] : null) : g.casas.find(x => x.quais & (1 << (p - 1))) || (g.casas.length > 1 ? g.casas[g.casas.length - 1] : null);
           if (!certa && p < g.vezes && !unica) { passe.set(g, p + 1); i = g.abre; continue; } // a casa só vale na próxima vez
           if (c !== certa) { i = certa && certa.de > i ? certa.de : c.ate + 1; continue; }
         }

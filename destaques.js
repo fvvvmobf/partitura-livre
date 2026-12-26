@@ -6,10 +6,18 @@ window.DESTAQUES = [
   "violao-tradicional-romance-anonimo-romanza",
   "piano-pachelbel-canone-em-do-maior-versao-simplificada-para-piano",
   "piano-debussy-clair-de-lune-suite-bergamasque",
+  "piano-chopin-noturno-em-mi-bemol-maior-op-9-no-2",
   "violino-beethoven-hino-a-alegria-sinfonia-no-9-melodia-para-violino",
   "violao-tarrega-lagrima-preludio",
   "piano-satie-gymnopedie-no-1",
   "piano-petzold-minueto-em-sol-maior-bwv-anh-114",
+  "violino-monti-csardas-parte-do-violino",
+  "piano-schubert-serenata-d-957-no-4-arranjo-de-august-horn",
+  "piano-rachmaninoff-preludio-em-do-sustenido-menor-op-3-no-2",
+  "violao-bach-toccata-e-fuga-em-re-menor-bwv-565-arranjo-para-violao",
+  "piano-puccini-o-mio-babbino-caro-da-opera-gianni-schicchi-versao-para-piano",
+  "piano-brahms-danca-hungara-no-1-em-sol-menor",
+  "piano-mozart-lacrimosa-do-requiem-transcricao-de-thalberg",
   "piano-mozart-marcha-turca-sonata-k-331-3o-movimento",
   "violino-bach-aria-na-corda-sol-violino-e-piano",
   "piano-beethoven-sonata-ao-luar-op-27-no-2-1o-e-2o-movimentos",
@@ -120,5 +128,6 @@ window.DESTAQUES = [
   "piano-holst-tema-de-jupiter-os-planetas-versao-facil-para-piano",
   "piano-tradicional-mon-beau-sapin-o-tannenbaum-cancao-de-natal",
   "violino-vivaldi-o-outono-as-quatro-estacoes-1o-movimento-dois-violinos",
-  "piano-ward-america-the-beautiful"
+  "piano-ward-america-the-beautiful",
+  "violao-iradier-la-paloma-transcricao-de-tarrega"
 ];
