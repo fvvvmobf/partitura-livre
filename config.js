@@ -46,7 +46,9 @@ window.CONFIG = {
   // Peças trocadas por uma versão completa. O link antigo abre a nova. A antiga não aparece mais na lista.
   trocadas: {
     "piano-attwood-sonatina-em-sol-maior": "piano-attwood-sonatina-em-sol-maior-completa",
-    "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19": "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19-mutopia"
+    "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19": "piano-chopin-preludio-em-mi-bemol-maior-op-28-no-19-mutopia",
+    "piano-beethoven-sinfonia-no-5-op-67-3o-movimento-transcricao-de-liszt": "piano-beethoven-sinfonia-no-5-op-67-3o-movimento-completo-transcricao-de-liszt",
+    "piano-beethoven-sinfonia-no-5-op-67-4o-movimento-versao-para-piano": "piano-beethoven-sinfonia-no-5-op-67-4o-movimento-completo-transcricao-de-liszt"
   },
 
   // Endereço usado no botão "Copiar link". Vazio usa o endereço desta própria página.
