@@ -202,10 +202,10 @@ export function criarJanela({ conectar, aoFechar, pagina }) {
         bloqueados: vale(l => { bloqueados = l; pintarMando(); })
       });
       if (minha !== vez) { c.sair(); return; }
-      chat = c; c.entrar(eu); redesenhar(); pintarOnline();
+      chat = c; window.chatLigado = window.chatUsado = true; c.entrar(eu); redesenhar(); pintarOnline();
     } catch (e) { if (minha !== vez) return; clearTimeout(demora); console.warn("Chat:", e.message); dizer("Não foi possível conectar ao chat. Tente de novo mais tarde."); }
   }
-  function desligar() { vez++; if (chat) chat.sair(); chat = null; situacao = {}; presentes = []; denunciadas = new Map(); bloqueados = []; }
+  function desligar() { vez++; if (chat) chat.sair(); chat = null; window.chatLigado = false; situacao = {}; presentes = []; denunciadas = new Map(); bloqueados = []; }
   async function enviar(cru, peca) {
     const texto = filtrar(limpar(cru, 300)).slice(0, 300); if (!chat || !texto && !peca || Date.now() - ultimo < ESPERA) return;
     ultimo = Date.now(); trocarPainel(null); atualizar(); setTimeout(atualizar, ESPERA + 50); if (!peca) campo.value = "";

@@ -318,6 +318,12 @@ input[type=range]{height:2.75rem;margin:0}
 @media (max-width:34rem){
   .chat:not(.chat-pagina){inset:calc(var(--chat-topo,0px) + .35rem) .35rem calc(var(--chat-fundo,0px) + .35rem);width:auto;height:auto}
 }
+/* Mensagem nova com o chat fechado: ponto vermelho e balanço curto. */
+.chat-botao.tem-nova::after{content:"";position:absolute;left:-.35rem;top:-.35rem;width:.95rem;height:.95rem;border-radius:50%;background:#e5383b;border:2px solid #fff}
+.chat-botao.balanca{animation:balanca .5s ease-in-out 3}
+@keyframes balanca{0%,100%{transform:none}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.chat-botao.balanca{animation:none}}
+
 /* Contador de visitas: mesmo visual do botão do chat, logo abaixo dele. É só informação, então o toque passa direto. */
 .visitas{top:4.1rem;z-index:49;margin:0;pointer-events:none;cursor:default}
 body:has(#tela-peca:not([hidden])) .visitas{display:none}

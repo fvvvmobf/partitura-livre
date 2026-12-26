@@ -90,7 +90,7 @@ export async function conectar(cfg, avisar) {
     async enviar({ texto, peca }) {
       const id = novoId(), m = { uid, ...eu, t: HORA };
       if (texto) m.texto = texto; if (peca) m.peca = peca; if (dono) m.dono = true;
-      await mudar({ ["mensagens/" + id]: m, ["ritmo/" + uid + "/mensagem"]: { t: HORA, id } });
+      await mudar({ ["mensagens/" + id]: m, ["ritmo/" + uid + "/mensagem"]: { t: HORA, id }, sinal: HORA }); // sinal: hora da última mensagem, para aviso.js
     },
     apagar: id => mudar({ ["mensagens/" + id]: null, ["denuncias/" + id]: null }),
     // Três pessoas diferentes escondem a mensagem. Quem denuncia não vê as outras denúncias, então tenta cada lugar.
