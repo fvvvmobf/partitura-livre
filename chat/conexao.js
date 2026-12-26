@@ -4,7 +4,7 @@
      mensagem(id, m, inicial)  mensagem nova ou mudada     sumiu(id)       mensagem apagada
      pronto()                  as antigas já chegaram       online(lista)   [{ uid, apelido, avatar, dono }]
      estado({ ligado, aberto, bloqueado })                  denuncias(lista)  bloqueados(lista)   só para o dono */
-import * as F from "../lib/firebase-13.5.1/firebase-chat.js";
+import * as F from "../lib/firebase-13.5.1/firebase-chat.js?v=b84100cf";
 
 const LIMITE = 100, DIA = 86400000, pausa = ms => new Promise(ok => setTimeout(ok, ms));
 let base = null;

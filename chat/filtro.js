@@ -1,6 +1,6 @@
 /* Troca palavras ofensivas por ***. A lista fica em palavras.js.
    O filtro roda ao enviar e também ao mostrar, porque quem usa um programa próprio pode pular o envio desta página. */
-import { PROIBIDAS, PERMITIDAS } from "./palavras.js";
+import { PROIBIDAS, PERMITIDAS } from "./palavras.js?v=b757cf13";
 
 const TROCAS = { a: "a4@", b: "b8", e: "e3€", g: "g9", i: "i1!|", l: "l1|", o: "o0", s: "s5$", t: "t7+" };
 // Letras de outros alfabetos que parecem as nossas.

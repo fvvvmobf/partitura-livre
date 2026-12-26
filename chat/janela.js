@@ -1,6 +1,6 @@
 /* Janela do chat. Tudo o que vem de outras pessoas entra como texto, nunca como HTML. */
-import { filtrar, limpar, reservado } from "./filtro.js";
-import { AVATARES, avatar } from "./avatares.js";
+import { filtrar, limpar, reservado } from "./filtro.js?v=e30174e0";
+import { AVATARES, avatar } from "./avatares.js?v=f53bb6ce";
 
 const CHAVE = "partitura-chat", DIA = 86400000, MAXIMO = 100, ESPERA = 2300;
 const EMOJIS = "😀 😂 🙂 😊 😍 😎 🤩 😅 😢 😭 😮 🤔 😴 🙏 👏 👍 👎 👋 💪 🙌 ❤️ 💛 ✨ ⭐ 🔥 🎉 🎂 🎵 🎶 🎼 🎹 🎻 🎸 🎺 🥁 🎷 🎤 🎧 ☕ 🌹".split(" ");

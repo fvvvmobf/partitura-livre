@@ -14,7 +14,7 @@
   b.onclick = async () => {
     b.disabled = true;
     try {
-      const [m, banco] = await Promise.all([import("./chat/janela.js"), import(simulado ? "./teste/chat-simulado.js" : "./chat/conexao.js")]);
+      const [m, banco] = await Promise.all([import("./chat/janela.js?v=c781d338"), import(simulado ? "./teste/chat-simulado.js" : "./chat/conexao.js?v=8624e96d")]);
       janela ||= m.criarJanela({ conectar: a => banco.conectar(f, a), aoFechar: () => { b.hidden = false; b.setAttribute("aria-expanded", "false"); b.focus({ preventScroll: true }); } });
       b.hidden = true; b.setAttribute("aria-expanded", "true"); janela.abrir();
     } catch (e) {
