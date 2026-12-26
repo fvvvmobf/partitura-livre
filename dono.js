@@ -7,7 +7,7 @@
     const l = await (await fetch(CONFIG.lista)).json(), mapa = new Map(l.map(p => [p.id, p]));
     window.Partituras = { achar: id => mapa.has(id) ? { titulo: String(mapa.get(id).titulo), compositor: String(mapa.get(id).compositor || "") } : null };
   } catch { /* os cartões aparecem sem o título */ }
-  const banco = await import("./chat/conexao.js?v=8624e96d"), { criarJanela } = await import("./chat/janela.js?v=c781d338");
+  const banco = await import("./chat/conexao.js?v=8624e96d"), { criarJanela } = await import("./chat/janela.js?v=a9a0265c");
   banco.preparar(c.firebase); // antes do toque, para o navegador não barrar a janela do Google
   $("dono-entrar").hidden = false; dizer("Entre com a conta Google do dono do site.");
   $("dono-entrar").onclick = async () => {

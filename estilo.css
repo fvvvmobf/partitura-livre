@@ -324,6 +324,16 @@ input[type=range]{height:2.75rem;margin:0}
 @keyframes balanca{0%,100%{transform:none}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.chat-botao.balanca{animation:none}}
 
+/* Botão Início: recarrega o site na lista. Na lista fica abaixo do Apoiar, com uma música aberta fica acima da barra. */
+.inicio{left:0;right:auto;top:5.9rem;z-index:49;border:1px solid var(--borda-forte);border-left:0;border-radius:0 .6rem .6rem 0}
+body:has(#tela-peca:not([hidden])) .inicio{z-index:1900;top:auto;bottom:calc(var(--chat-fundo,0px) + .6rem);padding:.3rem .6rem}
+body:has(#tela-peca:not([hidden])) .inicio span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chat-casa{padding:.3rem .55rem!important}
+.chat-casa svg{width:1.35rem;height:1.35rem;stroke:url(#dourado) var(--ouro)}
+.chat-cabeca .chat-casa{margin-right:auto}
+.chat-cabeca h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media screen and (max-width:79.99rem){.inicio{top:3.75rem;min-height:2rem;padding:.1rem .7rem;font-size:1rem}.inicio svg{width:1.25rem;height:1.25rem}#tela-lista{padding-top:6.1rem}}
+
 /* Contador de visitas: mesmo visual do botão do chat, logo abaixo dele. É só informação, então o toque passa direto. */
 .visitas{top:4.1rem;z-index:49;margin:0;pointer-events:none;cursor:default}
 body:has(#tela-peca:not([hidden])) .visitas{display:none}

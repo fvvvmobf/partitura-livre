@@ -21,7 +21,10 @@ export function criarJanela({ conectar, aoFechar, pagina }) {
   const cabeca = criar("div", "", "chat-cabeca"), titulo = criar("h2", "Chat"), corpo = criar("div", "", "chat-corpo");
   const bOnline = botao("0 online", () => trocarPainel(lista)), bSom = botao("", () => { som = !som; guardar(); pintarSom(); if (som) apito(); }), bFechar = botao("Fechar", () => fechar(), "botao principal");
   bOnline.setAttribute("aria-expanded", "false"); bOnline.hidden = true;
-  cabeca.append(titulo, bOnline, bSom); if (!pagina) cabeca.append(bFechar);
+  // Recarrega o site inteiro na lista. Serve também para sair se algo travar.
+  const casa = criar("a", "", "botao chat-casa"), NS = "http://www.w3.org/2000/svg", ic = document.createElementNS(NS, "svg"), tr = document.createElementNS(NS, "path");
+  casa.href = "index.html"; casa.setAttribute("aria-label", "Início"); casa.title = "Início"; ic.setAttribute("viewBox", "0 0 24 24"); ic.setAttribute("class", "traco"); ic.setAttribute("aria-hidden", "true"); tr.setAttribute("d", "M4 11 12 4l8 7M6 9.500V20h4.500v-5.500h3V20H18V9.500"); ic.append(tr); casa.append(ic);
+  cabeca.append(casa, titulo, bOnline, bSom); if (!pagina) cabeca.append(bFechar);
   const pintarSom = () => { bSom.textContent = som ? "Som ligado" : "Som desligado"; bSom.setAttribute("aria-pressed", String(som)); };
   pintarSom();
   const aviso = criar("p", "", "chat-aviso"); aviso.setAttribute("role", "status"); aviso.hidden = true;
