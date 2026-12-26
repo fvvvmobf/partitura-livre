@@ -58,7 +58,7 @@
       morte: texto(p.ano_morte ?? p.ano_de_morte ?? p.compositor_morte ?? p.morte), instrumentos, arquivos,
       nivel: temNivel ? Number(p.nivel) : dif || 0, estimado: temNivel && simples(p.nivel_origem) === "estimado",
       apelidos: lista(p.apelidos), vozes: p.vozes && typeof p.vozes === "object" ? p.vozes : null,
-      temas: [...new Set([...lista(p.temas).map(simples), ...(p.hino === true ? ["hinos", "religioso"] : []), ...(FAMOSAS.has(p.id) ? ["famosas"] : [])])].filter(t => temas.has(t)),
+      temas: [...new Set([...lista(p.temas).map(simples), ...(p.hino === true ? ["hinos"] : []), ...(FAMOSAS.has(p.id) ? ["famosas"] : [])])].filter(t => temas.has(t)),
       duracao: duracao > 0 && duracao < 36000 ? Math.round(duracao) : 0, tom: texto(p.tom),
       bpm: bpm >= 20 && bpm <= 300 ? bpm : 0,
       fonte: linkSeguro(p.url_fonte), licenca: texto(p.licenca), licencaTexto: texto(p.licenca_texto), prova: linkSeguro(p.prova_licenca ?? p.prova_da_licenca ?? p.prova),
