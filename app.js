@@ -216,8 +216,10 @@
       avisar("Não foi possível baixar esta partitura. Confira a internet e tente de novo.", true); return;
     }
     if (minha !== vez) return;
+    const xml = await Arrumar.lerXml(dados);
+    if (minha !== vez) return;
     bytesAtuais = dados; arquivoAtual = a;
-    desenhar(dados, p);
+    desenhar(dados, p, xml);
   }
   async function abrirProprio(f) {
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -228,15 +230,16 @@
     try {
       const dados = new Uint8Array(await f.arrayBuffer());
       await pegarBiblioteca();
-      if (minha === vez) desenhar(dados, null);
+      const xml = await Arrumar.lerXml(dados);
+      if (minha === vez) desenhar(dados, null, xml);
     } catch { if (minha === vez) avisar("Não foi possível ler este arquivo.", true); }
   }
 
   /* ---------- partitura e som ---------- */
   const quais = (score, l) => { const n = [...new Set(l)].map(i => score.masterBars[i].barNumberText || i + 1); return n.length > 12 ? n.slice(0, 12).join(", ") + " e outros" : n.length > 1 ? n.slice(0, -1).join(", ") + " e " + n[n.length - 1] : String(n[0]); };
   // Devolve os avisos que aparecem em cima da partitura.
-  function preparar(score, peca) {
-    Arrumar.estrutura(score);
+  function preparar(score, peca, xml) {
+    Arrumar.estrutura(score, xml);
     Ordem.usar(score, peca && peca.id);
     const violao = peca && peca.instrumentos.length === 1 && /violao|guitarra/.test(simples(peca.instrumentos[0]));
     const nota = [];
@@ -305,7 +308,7 @@
   addEventListener("afterprint", () => { $("impressao").replaceChildren(); document.body.classList.remove("com-impressao"); });
   $("imprimir").addEventListener("click", () => print());
 
-  function desenhar(dados, peca) {
+  function desenhar(dados, peca, xml) {
     const minha = vez, AT = alphaTab, s = new AT.Settings();
     s.core.scriptFile = LIB + "alphaTab.min.js";
     s.core.fontDirectory = LIB + "font/";
@@ -334,7 +337,7 @@
       return;
     }
     if (!score.tracks.length || !score.masterBars.length) { avisar("Este arquivo não tem notas para mostrar.", true); return; }
-    preparar(score, peca);
+    preparar(score, peca, xml);
     if (!peca && score.title) cabecalho(score.title, [score.artist || score.music, "Arquivo do seu aparelho"].filter(Boolean).join(", "));
 
     avisar("Desenhando a partitura...");

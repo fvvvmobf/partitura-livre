@@ -5,6 +5,116 @@
   const simples = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const cadaTempo = (pauta, f) => { for (const c of pauta.bars) for (const v of c.voices) for (const t of v.beats) f(t, c); };
 
+  /* ---------- claves ---------- */
+  /* O alphaTab 1.9.0 ignora a clave trocada no meio do compasso e segue com a antiga, o que enche a pauta de linhas suplementares.
+     Aqui as claves são lidas de novo no próprio arquivo. Como ele só desenha uma clave por compasso, cada compasso fica com aquela,
+     entre as que o arquivo usa nele, que deixa as notas mais perto da pauta. Só a escrita muda: som, ordem e durações ficam iguais. */
+  // Devolve o texto MusicXML do arquivo, ou null se ele for de outro tipo.
+  async function lerXml(dados) {
+    try {
+      const texto = b => new TextDecoder(b[0] === 0xff && b[1] === 0xfe ? "utf-16le" : b[0] === 0xfe && b[1] === 0xff ? "utf-16be" : "utf-8").decode(b);
+      if (dados[0] !== 0x50 || dados[1] !== 0x4b) { const t = texto(dados); return /<score-partwise/.test(t) ? t : null; }
+      const v = new DataView(dados.buffer, dados.byteOffset, dados.byteLength);
+      let f = dados.length - 22;
+      while (f >= 0 && v.getUint32(f, true) !== 0x06054b50) f--;
+      if (f < 0) return null;
+      const partes = new Map();
+      for (let i = v.getUint32(f + 16, true), n = v.getUint16(f + 10, true); n--;) {
+        const nome = v.getUint16(i + 28, true);
+        partes.set(texto(dados.subarray(i + 46, i + 46 + nome)), { modo: v.getUint16(i + 10, true), tam: v.getUint32(i + 20, true), cheio: v.getUint32(i + 24, true), em: v.getUint32(i + 42, true) });
+        i += 46 + nome + v.getUint16(i + 30, true) + v.getUint16(i + 32, true);
+      }
+      const abrir = async nome => {
+        const p = partes.get(nome);
+        if (!p || p.cheio > 60e6 || p.modo && p.modo !== 8) return "";
+        const em = p.em + 30 + v.getUint16(p.em + 26, true) + v.getUint16(p.em + 28, true), b = dados.subarray(em, em + p.tam);
+        return texto(p.modo ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()) : b);
+      };
+      const raizes = /<rootfile\b[^>]*?full-path\s*=\s*["']([^"']+)/.exec(await abrir("META-INF/container.xml"));
+      const t = raizes ? await abrir(raizes[1].replace(/&amp;/g, "&")) : "";
+      return /<score-partwise/.test(t) ? t : null;
+    } catch { return null; } // sem as claves a partitura abre do mesmo jeito
+  }
+  const campo = (s, n) => { const m = new RegExp("<" + n + "\\b[^>]*>\\s*([^<]*?)\\s*</" + n).exec(s); return m ? m[1] : ""; };
+  // Para cada parte, os compassos com as trocas de clave: pauta, momento, clave e se o alphaTab chegou a ler.
+  function trocasDeClave(xml) {
+    xml = xml.replace(/<!--[\s\S]*?-->/g, "");
+    const lista = xml.slice(0, xml.search(/<part\s/)), partes = new Map();
+    for (const m of lista.matchAll(/<score-part\b[^>]*?\bid\s*=\s*["']([^"']*)/g)) partes.set(m[1], []);
+    let compassos = null, trocas = null, onde = 0, div = 1, leu = false;
+    const re = /<part\s[^>]*?\bid\s*=\s*["']([^"']*)|<measure\b|<(attributes|note|backup|forward)\b[^>]*?(?:\/>|>([\s\S]*?)<\/\2\s*>)/g;
+    for (const m of xml.matchAll(re)) {
+      const [tudo, id, tipo, dentro = ""] = m;
+      if (id !== undefined) { compassos = partes.get(id) || []; continue; }
+      if (!compassos) continue;
+      if (!tipo) { compassos.push(trocas = []); onde = 0; leu = false; continue; }
+      if (!trocas) continue;
+      const dura = () => (parseFloat(campo(dentro, "duration")) || 0) / div * 960;
+      if (tipo === "note") { leu = true; if (!/<chord\b/.test(dentro)) onde += dura(); }
+      else if (tipo === "forward") onde += dura();
+      else if (tipo === "backup") onde = Math.max(0, onde - dura());
+      else {
+        div = parseFloat(campo(dentro, "divisions")) || div;
+        for (const c of dentro.matchAll(/<clef\b([^>]*)>([\s\S]*?)<\/clef\s*>/g)) {
+          const sinal = campo(c[2], "sign").toUpperCase(), oitava = campo(c[2], "clef-octave-change");
+          trocas.push({
+            pauta: +(/\bnumber\s*=\s*["'](\d+)/.exec(c[1]) || [0, 1])[1] - 1, onde, lida: !leu, semOitava: !+oitava,
+            clave: sinal === "G" ? 4 : sinal === "F" ? 3 : sinal === "C" ? campo(c[2], "line") === "3" ? 1 : 2 : 0,
+            oitava: { "-2": 4, "-1": 3, 1: 1, 2: 0 }[parseInt(oitava, 10)] ?? 2
+          });
+        }
+      }
+    }
+    return [...partes.values()];
+  }
+  const DESVIO = [24, 12, 0, -12, -24], GRAU = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], MEIO = { 1: 35, 2: 33, 3: 29, 4: 41 }; // linha do meio de cada clave
+  const linhasFora = (altura, clave) => Math.max(0, Math.floor((Math.abs(Math.floor(altura / 12) * 7 + GRAU[(altura % 12 + 12) % 12] - MEIO[clave]) - 4) / 2));
+  function acertarClaves(score, xml) {
+    const partes = trocasDeClave(xml);
+    if (partes.length !== score.tracks.length) return;
+    score.tracks.forEach((faixa, f) => {
+      if (partes[f].length !== score.masterBars.length) return;
+      for (const pauta of faixa.staves) {
+        const trocas = partes[f].map(l => l.filter(t => t.pauta === pauta.index));
+        if (pauta.isPercussion || !trocas.flat().length || trocas.flat().some(t => !t.clave)) continue;
+        // Prova de que a leitura casa com a do alphaTab: refaz o que ele fez. Se algo não bate, a pauta fica como está.
+        let c = 4, o = 2;
+        const casa = pauta.bars.every((b, i) => {
+          for (const t of trocas[i]) if (t.lida) { c = t.clave; if (!t.semOitava) o = t.oitava || 4; }
+          return b.clef === c && b.clefOttava === o;
+        });
+        if (!casa) continue;
+        /* Alguns arquivos dizem que a clave mudou e esquecem de dizer que ela voltou. Isso só aparece onde há troca no meio:
+           se sobram notas a mais de 4 linhas da pauta e outra clave da mesma pauta resolve, ela vale até a próxima troca escrita. */
+        const todas = [...new Map([{ clave: pauta.bars[0].clef, oitava: pauta.bars[0].clefOttava }, ...trocas.flat()].map(t => [t.clave + "/" + t.oitava, { clave: t.clave, oitava: t.oitava }])).values()];
+        const perdidas = trocas.flat().some(t => !t.lida);
+        let vale = { clave: 4, oitava: 2 }, volta = null;
+        pauta.bars.forEach((b, i) => {
+          const linha = [{ ...vale, onde: -1 }, ...trocas[i].slice().sort((x, y) => x.onde - y.onde)], usadas = new Map();
+          vale = linha[linha.length - 1];
+          const notas = [];
+          for (const v of b.voices) for (const t of v.beats) if (t.notes.length) {
+            const k = linha.findLast(x => x.onde <= t.displayStart + 10), nome = k.clave + "/" + k.oitava, u = usadas.get(nome) || { ...k, votos: 0 };
+            usadas.set(nome, u); u.votos += t.notes.length;
+            for (const n of t.notes) notas.push(n.displayValue + DESVIO[b.clefOttava]);
+          }
+          const opcoes = usadas.size ? [...usadas.values()] : [linha.findLast(x => x.onde <= 10)];
+          const custo = u => notas.reduce((s, n) => s + linhasFora(n - DESVIO[u.oitava], u.clave) ** 2, 0);
+          for (const u of opcoes) u.custo = custo(u);
+          let melhor = opcoes.reduce((x, y) => y.custo < x.custo || y.custo === x.custo && y.votos > x.votos ? y : x);
+          if (perdidas) {
+            if (trocas[i].some(t => t.onde <= 10)) volta = null;
+            if (volta && custo(volta) > melhor.custo) volta = null;
+            if (!volta && notas.some(n => linhasFora(n - DESVIO[melhor.oitava], melhor.clave) > 4)) volta = todas.find(u => custo(u) * 4 < melhor.custo) || null;
+            if (volta) melhor = volta;
+            if (trocas[i].length) volta = null; // a troca escrita neste compasso manda daqui em diante
+          }
+          b.clef = melhor.clave; b.clefOttava = melhor.oitava;
+        });
+      }
+    });
+  }
+
   /* ---------- pauta de tablatura escrita como segunda pauta ---------- */
   function juntarTablatura(faixa) {
     for (let i = faixa.staves.length - 1; i > 0; i--) {
@@ -206,7 +316,9 @@
   }
 
   raiz.Arrumar = {
-    estrutura(score) { for (const f of score.tracks) juntarTablatura(f); acertarCompassos(score); separarPausas(score); limparTextos(score); },
+    // xml é opcional: o texto dado por lerXml, usado só para as claves.
+    estrutura(score, xml) { if (xml) try { acertarClaves(score, xml); } catch (e) { console.warn("Claves:", e.message); } for (const f of score.tracks) juntarTablatura(f); acertarCompassos(score); separarPausas(score); limparTextos(score); },
+    lerXml,
     andamento: acertarAndamento, nomeParte, limparTexto, lerAndamento
   };
 })(typeof window === "undefined" ? globalThis : window);
