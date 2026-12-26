@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  const TITULO = document.title;
   const $ = id => document.getElementById(id);
   const aqui = new URL(".", location.href).href;
   const LIB = aqui + "lib/alphatab-1.9.0/";
@@ -620,7 +621,7 @@
       const daPeca = !$("tela-peca").hidden;
       limpar(); if (catalogoOk) Lista.abrir(h);
       if (daPeca || $("tela-lista").hidden) mostrarTela(false);
-      voltarPara = h; document.title = "Partitura Livre"; return;
+      voltarPara = h; document.title = TITULO; return;
     }
     voltarPara = Lista.endereco;
     const p = pecas.find(x => x.id === id);
