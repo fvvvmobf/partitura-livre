@@ -5,10 +5,10 @@
   const f = ((window.CONFIG && CONFIG.chat) || {}).firebase || {}, b = document.getElementById("abrir-chat");
   let url; try { url = new URL("sinal.json", f.databaseURL); } catch { return; }
   if (url.protocol !== "https:") return;
-  let visto = null, audio = null;
+  let visto = null, audio = null, mexeu = false;
   // O navegador só deixa tocar som depois que a pessoa mexe na página.
-  const acordar = () => { try { audio ||= new AudioContext(); audio.resume(); } catch { /* sem som */ } };
-  for (const e of ["pointerup", "keydown"]) addEventListener(e, acordar, { once: true, passive: true });
+  const acordar = () => { mexeu = true; try { audio ||= new AudioContext(); if (audio.state !== "running") audio.resume(); } catch { /* sem som */ } };
+  for (const e of ["pointerup", "touchend", "click", "keydown"]) addEventListener(e, acordar, { passive: true });
   const comSom = () => { try { return (JSON.parse(localStorage.getItem("partitura-chat")) || {}).som !== false; } catch { return true; } };
   const musica = () => window.tocador && window.tocador.playerState === 1;
   function apito() {
@@ -21,7 +21,8 @@
     apito();
     if (!b) return;
     b.classList.remove("balanca"); void b.offsetWidth; b.classList.add("tem-nova", "balanca"); b.setAttribute("aria-label", "Abrir o chat. Há mensagem nova");
-    try { if (audio && comSom() && !musica() && navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch { /* aparelho sem vibração */ }
+    // Vibra mesmo com o som desligado ou com música tocando.
+    try { if (mexeu && navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch { /* aparelho sem vibração */ }
   }
   if (b) b.addEventListener("click", limpar);
   async function olhar() {
