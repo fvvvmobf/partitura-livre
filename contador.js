@@ -1,4 +1,4 @@
-/* Contador de visitas, no rodapé. Soma uma visita por navegador por dia e não guarda nada sobre quem visita.
+/* Contador de visitas, logo abaixo do botão do chat. Soma uma visita por navegador por dia e não guarda nada sobre quem visita.
    Usa chamadas simples, sem conexão aberta. Se o banco falhar, o contador não aparece. */
 (function () {
   "use strict";
@@ -24,7 +24,7 @@
     }
     const n = await pedir("visitas/total.json");
     if (!Number.isSafeInteger(n) || n < 1) return;
-    lugar.textContent = n.toLocaleString("pt-BR") + (n === 1 ? " visita" : " visitas"); lugar.hidden = false;
+    lugar.querySelector("span").textContent = n.toLocaleString("pt-BR") + (n === 1 ? " visita" : " visitas"); lugar.hidden = false;
   }
   contar().catch(() => { /* sem contador */ });
 })();

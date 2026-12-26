@@ -318,4 +318,13 @@ input[type=range]{height:2.75rem;margin:0}
 @media (max-width:34rem){
   .chat:not(.chat-pagina){inset:calc(var(--chat-topo,0px) + .35rem) .35rem calc(var(--chat-fundo,0px) + .35rem);width:auto;height:auto}
 }
+/* Contador de visitas: mesmo visual do botão do chat, logo abaixo dele. É só informação, então o toque passa direto. */
+.visitas{top:4.1rem;z-index:49;margin:0;pointer-events:none;cursor:default}
+body:has(#tela-peca:not([hidden])) .visitas{display:none}
+/* No celular ele é mais baixo, sobe junto com a página e tem o lugar reservado, para não cobrir o nome do site. */
+@media screen and (max-width:48rem){
+  .visitas{position:absolute;top:3.75rem;min-height:2rem;padding:.1rem .7rem;font-size:1rem}
+  .visitas svg{width:1.25rem;height:1.25rem}
+  #tela-lista{padding-top:6.1rem}
+}
 @media print{.chat,.chat-botao{display:none!important}}
