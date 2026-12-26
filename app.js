@@ -369,7 +369,7 @@
       pronto = true; somFalhou = false; clearTimeout(demora);
       for (const id of ["tocar", "parar", "posicao"]) $(id).disabled = false;
       $("tempo").textContent = "0:00 / " + relogio(api.endTime);
-      conferir(); montarSons();
+      conferir(); montarSons(); aplicarRepeticao();
     }));
     api.midiLoaded.on(vale(() => { const f = aoCarregarNotas; aoCarregarNotas = null; if (f) f(); }));
     api.midiLoad.on(vale(m => {
@@ -585,7 +585,7 @@
 
   function aplicarRepeticao() {
     if (!api || !pronto) return;
-    if (!$("repetir").checked) { api.isLooping = false; api.playbackRange = null; return; }
+    if (!$("repetir").checked) { api.playbackRange = null; api.isLooping = $("continuo").checked; return; }
     // A lista segue a ordem tocada, já com os ritornelos.
     const ordem = api.tickCache.masterBars, n = Math.max(...ordem.map(b => numero(b.masterBar)));
     const inteiro = id => Math.min(n, Math.max(1, Math.round(+$(id).value) || 1));
@@ -611,7 +611,9 @@
   $("volume").oninput = () => { $("volume-valor").textContent = $("volume").value + "%"; if (api) api.masterVolume = $("volume").value / 100; };
   $("metronomo").onchange = () => { if (api) api.metronomeVolume = $("metronomo").checked ? Som.metronomo : 0; };
   $("sala").onchange = () => Som.comSala($("sala").checked);
-  $("repetir").onchange = aplicarRepeticao;
+  // Trecho ou música inteira: ligar um desliga o outro. "Sem parar" continua ligado ao trocar de peça.
+  $("repetir").onchange = () => { if ($("repetir").checked) $("continuo").checked = false; aplicarRepeticao(); };
+  $("continuo").onchange = () => { if ($("continuo").checked) $("repetir").checked = false; aplicarRepeticao(); };
   $("de").onchange = $("ate").onchange = () => { if ($("repetir").checked) aplicarRepeticao(); };
   $("ajustes").onclick = () => { const abrir = $("painel").hidden; $("painel").hidden = !abrir; $("ajustes").setAttribute("aria-expanded", String(abrir)); };
   $("arquivo").onchange = () => { const f = $("arquivo").files[0]; $("arquivo").value = ""; if (f) abrirProprio(f); };
